@@ -65,7 +65,7 @@ static void diag_add(void (*task_ptr)(run_mode_t)) {
 	LOGE("%s(%s) - no free space", __func__, task_get_name(task_ptr));
 }
 
-static void diag_update(void (*task_ptr)(run_mode_t), uint64_t time, uint16_t period) {
+static void diag_update(void (*task_ptr)(run_mode_t), uint64_t time, period_t period) {
 	uint64_t period_us = uint64_t(period) * uint64_t(TICK_PERIOD_MS) * 1000;
 
 	for(int i=0; i<DIAG_COUNT; i++) {
@@ -183,7 +183,7 @@ static const char * debug_res(os_t result) {
 	return "?";
 }
 
-static os_t debug_print(os_t res, const char * function_name, void (*task_ptr)(run_mode_t), uint16_t period_ms) {
+static os_t debug_print(os_t res, const char * function_name, void (*task_ptr)(run_mode_t), period_t period_ms) {
 	const char * name = task_get_name(task_ptr);
 	const char * text = debug_res(res);
 
@@ -327,7 +327,7 @@ void task_scheduler(void) {
 			void (*task_ptr)(run_mode_t) = task_table[i].task_ptr;
 			bool flag = task_table[i].flag;
 			#if DIAG_USE
-				uint16_t period = task_table[i].period;
+				period_t period = task_table[i].period;
 			#endif
 			task_table[i].flag = false;
 			IRQ_ENABLE();
@@ -380,7 +380,7 @@ void task_scheduler(void) {
 }
 
 //Adding a task to the task array and invoking its constructor
-os_t task_add(void (*task_ptr)(run_mode_t), uint16_t period_ms) {
+os_t task_add(void (*task_ptr)(run_mode_t), period_t period_ms) {
 	uint8_t slot_number;
 	if(task_ptr == nullptr)										return debug_print(os_nullptr, __func__, task_ptr, period_ms);
 	if(period_ms < TICK_PERIOD_MS)								return debug_print(os_task_period_under_range, __func__, task_ptr, period_ms);
@@ -420,7 +420,7 @@ os_t task_remove(void (*task_ptr)(run_mode_t)) {
 }
 
 // Change the period of task execution
-os_t task_period_change(void (*task_ptr)(run_mode_t), uint16_t period_ms) {
+os_t task_period_change(void (*task_ptr)(run_mode_t), period_t period_ms) {
 	uint8_t slot_number;
 	if(task_ptr == nullptr)										return debug_print(os_nullptr, __func__, task_ptr, period_ms);
 	if(period_ms < TICK_PERIOD_MS)								return debug_print(os_task_period_under_range, __func__, task_ptr, period_ms);

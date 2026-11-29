@@ -1,7 +1,7 @@
 #ifndef UCOSMOS_CONFIG_H_
 #define UCOSMOS_CONFIG_H_
 
-#define UCOSMOS_CONFIG_VERSION				261120
+#define UCOSMOS_CONFIG_VERSION				261129
 
 #if PRODUCT_DEMO
 
@@ -15,6 +15,7 @@
 	#define CONSOLE_TASK_PERIOD_MS			20				// Time between console task execution
 	#define CONSOLE_COMMAND_LENGTH			250				// Size of the command buffer in RAM
 	#define CONSOLE_MAX_ARGC				11				// Max count of arguments, including command name
+	#define CONSOLE_USE_AUTH				true			// Enable the second list of commands, available after prior authentication
 	#define CONSOLE_USE_HELP				true			// Enable CMD_HELP macro in all commands whick support it
 	#define CONSOLE_USE_CTRL_Z				true			// CTRL-Z recalls the last used command
 
@@ -27,6 +28,7 @@
 	#define USE_CMD_TASK_COMMANDS			true			// Commands for manual task management
 	#define USE_CMD_PARSE_DEMO				true			// Demo of argument parsers
 	#define USE_CMD_TASK_DEMO				true			// Demo of tasks
+	#define USE_CMD_AUTH					true			// Authentication command - for demonstration only!!!
 
 	// Diagnostic tools for measuring task times
 	#define DIAG_USE						true			// Include diagnostic functions to track the time spent by all the executed tasks

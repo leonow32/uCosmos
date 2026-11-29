@@ -362,3 +362,19 @@ void colors_cmd(int argc, char * argv[]) {
 	printf("- White   "	BACK_WHITE		"abcdefghijklmnopqrstuvwxyz "	BACK_WHITE_BRIGHT		"abcdefghijklmnopqrstuvwxyz" FORMAT_RESET "\n");
 }
 #endif
+
+#if USE_CMD_AUTH
+void auth_cmd(int argc, char * argv[]) {
+	CMD_HELP("0=disabled, 1=enabled");
+
+	uint8_t value = 0;
+	if(parse_dec(argv[1], &value, 1)) return;
+
+	console_authenticate(bool(value));
+	print_ok();
+}
+
+void auth_demo_cmd(int argc, char * argv[]) {
+	printf("You are authenticated mode\n");
+}
+#endif

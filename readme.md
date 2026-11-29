@@ -144,8 +144,9 @@ your_project
 │   main.cpp
 │
 ├── _config                        - Folder for all configuration files, stored in your repo
-│       _commands.h                - Command list
 │       _config.h                  - General config for all your products and components included for each product
+│       _commands.h                - Command list
+│       _commands_auth.h           - Second command list for commands available after authentication
 │       eeprom_config.h            - Config file for EEPROM component
 │       lcd_display_config.h       - Config file for LCD Display component
 │       uCosmos_config.h           - Config file for uCosmos component
@@ -884,6 +885,9 @@ You can try the command `colors` on the console. It is available if `USE_CMD_COL
 # Change log
 
 The project has been under continuous development since 2011.
+
+## 5.5.0 - 2026.xx.xx
+* Added a second list of commands, which are available after prior authentication.
 
 ## 5.4.0 - 2026.11.26
 * Added very long `readme.md`.

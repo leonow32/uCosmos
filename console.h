@@ -21,6 +21,11 @@ extern const command_struct	command_list[];
 void console_init(void);
 void console_task(run_mode_t run_mode);
 
+#if CONSOLE_USE_AUTH
+	void console_authenticate(bool value);
+	extern const command_struct	command_auth_list[];
+#endif
+
 // Result type for argument parser
 enum parse_res {
 	parse_ok = 0,

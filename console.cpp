@@ -6,6 +6,11 @@
 #include "console.h"
 #include "../_config/_commands.h"
 
+#if CONSOLE_USE_AUTH
+	bool		authenticated = false;
+	#include "../_config/_commands_auth.h"
+#endif
+
 static size_t	received_cnt;																// Number of characters in receive buffer
 static char 	buffer[CONSOLE_COMMAND_LENGTH];												// Buffer for currently processed command
 #if CONSOLE_USE_CTRL_Z
@@ -146,6 +151,17 @@ void console_task(run_mode_t run_mode) {
 						}
 					}
 
+					#if CONSOLE_USE_AUTH													// The same for commands that need authentication
+						if(authenticated && command_ptr == nullptr) {
+							for(int i=0; i<(sizeof(command_auth_list)/sizeof(command_struct)); i++) {
+								if(strcmp(argv[0], command_auth_list[i].name) == 0) {
+									command_ptr = command_auth_list[i].ptr;
+									break;
+								}
+							}
+						}
+					#endif
+
 					if(command_ptr) {														// If any command pointer has been found
 						command_ptr(argc, argv);											// Execute the command pointer and pass argument count and argument values
 					}
@@ -164,6 +180,12 @@ void console_task(run_mode_t run_mode) {
 		task_name = __func__;
 	}
 }
+
+#if CONSOLE_USE_AUTH
+	void console_authenticate(bool value) {
+		authenticated = value;
+	}
+#endif
 
 // ========================================
 // Argument parsers
@@ -557,5 +579,14 @@ void print_hexstr(const uint8_t array[], size_t len, bool new_line, char separat
 		for(uint16_t i=0; i<(sizeof(command_list)/sizeof(command_struct)); i++) {
 			printf("%u\t%08lX\t%s\n", i, uint32_t(command_list[i].ptr), command_list[i].name);
 		}
+
+		#if CONSOLE_USE_AUTH
+			if(authenticated) {
+				printf("Commands available after authentication:\n");
+				for(uint16_t i=0; i<(sizeof(command_auth_list)/sizeof(command_struct)); i++) {
+					printf("%u\t%08lX\t%s\n", i, uint32_t(command_auth_list[i].ptr), command_auth_list[i].name);
+				}
+			}
+		#endif
 	}
 #endif
