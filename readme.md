@@ -146,7 +146,7 @@ your_project
 ├── _config                        - Folder for all configuration files, stored in your repo
 │       _config.h                  - General config for all your products and components included for each product
 │       _commands.h                - Command list
-│       _commands_auth.h           - Second command list for commands available after authentication
+│       _commands_auth.h           - Second command list for commands requiring authentication
 │       eeprom_config.h            - Config file for EEPROM component
 │       lcd_display_config.h       - Config file for LCD Display component
 │       uCosmos_config.h           - Config file for uCosmos component

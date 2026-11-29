@@ -6,7 +6,7 @@
 #include "uCosmos/commands.h"
 
 const command_struct command_auth_list[] = {
-	{"auth_demo",	auth_demo_cmd},
+	{"auth_check",		auth_check_cmd},
 };
 
 #endif

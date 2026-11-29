@@ -374,7 +374,7 @@ void auth_cmd(int argc, char * argv[]) {
 	print_ok();
 }
 
-void auth_demo_cmd(int argc, char * argv[]) {
+void auth_check_cmd(int argc, char * argv[]) {
 	printf("You are authenticated mode\n");
 }
 #endif
