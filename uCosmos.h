@@ -7,12 +7,12 @@
 #include "log.h"
 #include "task.h"
 
-#if UCOSMOS_CONFIG_VERSION < 261120
+#if UCOSMOS_CONFIG_VERSION < 261129
 	#error "The version of the configuration file stored in the repository is not supported.. Please copy `uCosmos/template/uCosmos_config.h` to your `_config` folder"
 #endif
 
 #define UCOSMOS_VERSION_MAJOR 5
-#define UCOSMOS_VERSION_MINOR 4
+#define UCOSMOS_VERSION_MINOR 5
 #define UCOSMOS_VERSION_PATCH 0
 
 void uCosmos_init(void);				// Call this function at the beginning of main()

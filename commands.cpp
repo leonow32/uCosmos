@@ -200,35 +200,35 @@ void echo_cmd(int argc, char * argv[]) {
 	printf("\n");
 }
 
-#define GENERATE_UINT_CMD(command_name, var_type, print_format, parse_function) \
-	void command_name(int argc, char *argv[]) {                                 \
-		CMD_HELP("value:dec/hex/bin (max:dec)");                                \
-		var_type max = std::numeric_limits<var_type>::max();                    \
-		                                                                        \
-		if(argc == 3) {                                                         \
-			if(parse_dec(argv[2], &max)) return;                                \
-		}                                                                       \
-		                                                                        \
-		var_type value;                                                         \
-		if(parse_function(argv[1], &value, max)) return;                        \
-		                                                                        \
-		printf("Result: " print_format "\n", value);                            \
+#define GENERATE_UINT_CMD(command_name, help_str, var_type, print_format, parse_function) \
+	void command_name(int argc, char *argv[]) {                                           \
+		CMD_HELP("value:" help_str " (max:dec)");                                         \
+		var_type max = std::numeric_limits<var_type>::max();                              \
+		                                                                                  \
+		if(argc == 3) {                                                                   \
+			if(parse_dec(argv[2], &max)) return;                                          \
+		}                                                                                 \
+		                                                                                  \
+		var_type value;                                                                   \
+		if(parse_function(argv[1], &value, max)) return;                                  \
+		                                                                                  \
+		printf("Result: " print_format "\n", value);                                      \
 	}
 
-GENERATE_UINT_CMD(dec8_cmd,  uint8_t,  "%u",   parse_dec)
-GENERATE_UINT_CMD(dec16_cmd, uint16_t, "%u",   parse_dec)
-GENERATE_UINT_CMD(dec32_cmd, uint32_t, "%lu",  parse_dec)
-GENERATE_UINT_CMD(dec64_cmd, uint64_t, "%llu", parse_dec)
+GENERATE_UINT_CMD(dec8_cmd,  "dec", uint8_t,  "%u",   parse_dec)
+GENERATE_UINT_CMD(dec16_cmd, "dec", uint16_t, "%u",   parse_dec)
+GENERATE_UINT_CMD(dec32_cmd, "dec", uint32_t, "%lu",  parse_dec)
+GENERATE_UINT_CMD(dec64_cmd, "dec", uint64_t, "%llu", parse_dec)
 
-GENERATE_UINT_CMD(hex8_cmd,  uint8_t,  "%u",   parse_hex)
-GENERATE_UINT_CMD(hex16_cmd, uint16_t, "%u",   parse_hex)
-GENERATE_UINT_CMD(hex32_cmd, uint32_t, "%lu",  parse_hex)
-GENERATE_UINT_CMD(hex64_cmd, uint64_t, "%llu", parse_hex)
+GENERATE_UINT_CMD(hex8_cmd,  "hex", uint8_t,  "%u",   parse_hex)
+GENERATE_UINT_CMD(hex16_cmd, "hex", uint16_t, "%u",   parse_hex)
+GENERATE_UINT_CMD(hex32_cmd, "hex", uint32_t, "%lu",  parse_hex)
+GENERATE_UINT_CMD(hex64_cmd, "hex", uint64_t, "%llu", parse_hex)
 
-GENERATE_UINT_CMD(bin8_cmd,  uint8_t,  "%u",   parse_bin)
-GENERATE_UINT_CMD(bin16_cmd, uint16_t, "%u",   parse_bin)
-GENERATE_UINT_CMD(bin32_cmd, uint32_t, "%lu",  parse_bin)
-GENERATE_UINT_CMD(bin64_cmd, uint64_t, "%llu", parse_bin)
+GENERATE_UINT_CMD(bin8_cmd,  "bin", uint8_t,  "%u",   parse_bin)
+GENERATE_UINT_CMD(bin16_cmd, "bin", uint16_t, "%u",   parse_bin)
+GENERATE_UINT_CMD(bin32_cmd, "bin", uint32_t, "%lu",  parse_bin)
+GENERATE_UINT_CMD(bin64_cmd, "bin", uint64_t, "%llu", parse_bin)
 
 #define GENERATE_INT_CMD(command_name, var_type, print_format) \
 	void command_name(int argc, char * argv[]) {               \
@@ -360,5 +360,21 @@ void colors_cmd(int argc, char * argv[]) {
 	printf("- Blue    "	BACK_BLUE		"abcdefghijklmnopqrstuvwxyz "	BACK_BLUE_BRIGHT		"abcdefghijklmnopqrstuvwxyz" FORMAT_RESET "\n");
 	printf("- Magenta "	BACK_MAGENTA	"abcdefghijklmnopqrstuvwxyz "	BACK_MAGENTA_BRIGHT		"abcdefghijklmnopqrstuvwxyz" FORMAT_RESET "\n");
 	printf("- White   "	BACK_WHITE		"abcdefghijklmnopqrstuvwxyz "	BACK_WHITE_BRIGHT		"abcdefghijklmnopqrstuvwxyz" FORMAT_RESET "\n");
+}
+#endif
+
+#if USE_CMD_AUTH
+void auth_cmd(int argc, char * argv[]) {
+	CMD_HELP("0=disabled, 1=enabled");
+
+	uint8_t value = 0;
+	if(parse_dec(argv[1], &value, 1)) return;
+
+	console_authenticate(bool(value));
+	print_ok();
+}
+
+void auth_check_cmd(int argc, char * argv[]) {
+	printf("You are in authenticated mode.\n");
 }
 #endif

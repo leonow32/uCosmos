@@ -6,6 +6,11 @@
 #include "console.h"
 #include "../_config/_commands.h"
 
+#if CONSOLE_USE_AUTH
+	#include "../_config/_commands_auth.h"
+	bool authenticated = false;
+#endif
+
 static size_t	received_cnt;																// Number of characters in receive buffer
 static char 	buffer[CONSOLE_COMMAND_LENGTH];												// Buffer for currently processed command
 #if CONSOLE_USE_CTRL_Z
@@ -146,6 +151,17 @@ void console_task(run_mode_t run_mode) {
 						}
 					}
 
+					#if CONSOLE_USE_AUTH													// The same for commands that need authentication
+						if(authenticated && command_ptr == nullptr) {
+							for(int i=0; i<(sizeof(command_auth_list)/sizeof(command_struct)); i++) {
+								if(strcmp(argv[0], command_auth_list[i].name) == 0) {
+									command_ptr = command_auth_list[i].ptr;
+									break;
+								}
+							}
+						}
+					#endif
+
 					if(command_ptr) {														// If any command pointer has been found
 						command_ptr(argc, argv);											// Execute the command pointer and pass argument count and argument values
 					}
@@ -165,6 +181,12 @@ void console_task(run_mode_t run_mode) {
 	}
 }
 
+#if CONSOLE_USE_AUTH
+	void console_authenticate(bool value) {
+		authenticated = value;
+	}
+#endif
+
 // ========================================
 // Argument parsers
 // ========================================
@@ -178,18 +200,18 @@ static parse_res debug(const parse_res res, const char * arg) {
 		}
 
 		switch(res) {
-			case parse_missing_argument:	printf("missing arg");		break;
-			case parse_over_range:			printf("over range");		break;
-			case parse_under_range:			printf("under range");		break;
-			case parse_error:				printf("parse error");		break;
-			case parse_expected_bin:		printf("expected bin");		break;
-			case parse_expected_dec:		printf("expected dec");		break;
-			case parse_expected_hex:		printf("expected hex");		break;
-			case parse_expected_float:		printf("expected float");	break;
-			case parse_expected_char:		printf("expected char");	break;
+			case parse_missing_argument:	printf("Missing arg");		break;
+			case parse_over_range:			printf("Over range");		break;
+			case parse_under_range:			printf("Under range");		break;
+			case parse_error:				printf("Parse error");		break;
+			case parse_expected_bin:		printf("Expected bin");		break;
+			case parse_expected_dec:		printf("Expected dec");		break;
+			case parse_expected_hex:		printf("Expected hex");		break;
+			case parse_expected_float:		printf("Expected float");	break;
+			case parse_expected_char:		printf("Expected char");	break;
 			case parse_nullptr:				printf("nullptr");			break;
-			case parse_wrong_base:			printf("wrong base");		break;
-			case parse_wrong_time:			printf("wrong time");		break;
+			case parse_wrong_base:			printf("Wrong base");		break;
+			case parse_wrong_time:			printf("Wrong time");		break;
 			default:						printf("?");				break;
 		}
 
@@ -557,5 +579,14 @@ void print_hexstr(const uint8_t array[], size_t len, bool new_line, char separat
 		for(uint16_t i=0; i<(sizeof(command_list)/sizeof(command_struct)); i++) {
 			printf("%u\t%08lX\t%s\n", i, uint32_t(command_list[i].ptr), command_list[i].name);
 		}
+
+		#if CONSOLE_USE_AUTH
+			if(authenticated) {
+				printf("Commands available after authentication:\n");
+				for(uint16_t i=0; i<(sizeof(command_auth_list)/sizeof(command_struct)); i++) {
+					printf("%u\t%08lX\t%s\n", i, uint32_t(command_auth_list[i].ptr), command_auth_list[i].name);
+				}
+			}
+		#endif
 	}
 #endif

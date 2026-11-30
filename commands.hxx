@@ -73,3 +73,7 @@
 #if USE_CMD_COLORS
 	{"colors",					colors_cmd},
 #endif
+
+#if USE_CMD_AUTH
+	{"auth",					auth_cmd},
+#endif

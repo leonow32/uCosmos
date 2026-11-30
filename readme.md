@@ -13,6 +13,7 @@ This is a simple, single-threaded, single-core lightweight cooperative scheduler
 - Periodic tasks with configurable periods.
 - Full task lifecycle supported: constructor, destructor, run and identification.
 - A built-in command-line interpreter that generates standard `argc` and `argv` data.
+- Support for two lists of commands: those always available and those available after authentication.
 - CTRL-Z to recall the last command.
 - Rich, type-safe set of argument parsers for 8/16/32/64-bit signed integers, 8/16/32/64-bit unsigned integers, float/double values, ASCII characters, ASCII strings, HEX strings and timestamps.
 - Optional diagnostic subsystem measuring task execution time, overruns, total execution time and total CPU usage.
@@ -144,8 +145,9 @@ your_project
 │   main.cpp
 │
 ├── _config                        - Folder for all configuration files, stored in your repo
-│       _commands.h                - Command list
 │       _config.h                  - General config for all your products and components included for each product
+│       _commands.h                - Command list
+│       _commands_auth.h           - Second command list for commands requiring authentication
 │       eeprom_config.h            - Config file for EEPROM component
 │       lcd_display_config.h       - Config file for LCD Display component
 │       uCosmos_config.h           - Config file for uCosmos component
@@ -536,6 +538,18 @@ const command_struct command_list[] = {
 #endif
 ```
 
+## Commands available after authentication
+
+If the `CONSOLE_USE_AUTH` option is enabled in the `_config/_uCosmos_config.h` file, you can utilize a secondary list of commands that become available only after authentication. Without authentication, these commands are inaccessible and remain hidden when the `?` command is executed; consequently, the user is unaware that such hidden commands exist within the system. This functionality can be used for device maintenance or for modifying settings that should not be accessible to everyone.
+
+The list of commands available after authentication is defined in the `_config/_commands_auth.h` file. This file functions in the same way as the command list discussed previously.
+
+To access these hidden commands, use the `console_authenticate(bool value)` function. Passing `true` makes the hidden commands visible, while `false` hides them. Note that you must implement an authentication procedure—for example, by hashing a password using the SHA256 algorithm and verifying that the resulting hash matches the one stored in Flash memory.
+
+For demonstration purposes, set `USE_CMD_AUTH` to `true`. This enables the `auth` command, which accepts an argument of `1` or `0` to respectively enable or disable the authenticated mode. The `auth_check` command is included in the list of authenticated commands; therefore, if you attempt to use it without authentication, the system will report that the command is unknown. See the examples in the screenshot below.
+
+![Authentication demo](readme/auth.png)
+
 ## Creating custom commands
 
 The code for a simple example command is presented below. Every function that can be invoked via the command-line interpreter must accept two arguments:
@@ -884,6 +898,9 @@ You can try the command `colors` on the console. It is available if `USE_CMD_COL
 # Change log
 
 The project has been under continuous development since 2011.
+
+## 5.5.0 - 2026.12.01
+* Added a second list of commands, which are available after prior authentication.
 
 ## 5.4.0 - 2026.11.26
 * Added very long `readme.md`.

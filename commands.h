@@ -75,4 +75,9 @@
 	void colors_cmd(int argc, char * argv[]);
 #endif
 
+#if USE_CMD_AUTH
+	void auth_cmd(int argc, char * argv[]);
+	void auth_check_cmd(int argc, char * argv[]); 
+#endif
+
 #endif
