@@ -7,8 +7,8 @@
 #include "../_config/_commands.h"
 
 #if CONSOLE_USE_AUTH
-	bool		authenticated = false;
 	#include "../_config/_commands_auth.h"
+	bool authenticated = false;
 #endif
 
 static size_t	received_cnt;																// Number of characters in receive buffer

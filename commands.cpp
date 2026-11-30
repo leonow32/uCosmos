@@ -200,19 +200,19 @@ void echo_cmd(int argc, char * argv[]) {
 	printf("\n");
 }
 
-#define GENERATE_UINT_CMD(command_name, help, var_type, print_format, parse_function) \
-	void command_name(int argc, char *argv[]) {                                 \
-		CMD_HELP("value:" help " (max:dec)");                                \
-		var_type max = std::numeric_limits<var_type>::max();                    \
-		                                                                        \
-		if(argc == 3) {                                                         \
-			if(parse_dec(argv[2], &max)) return;                                \
-		}                                                                       \
-		                                                                        \
-		var_type value;                                                         \
-		if(parse_function(argv[1], &value, max)) return;                        \
-		                                                                        \
-		printf("Result: " print_format "\n", value);                            \
+#define GENERATE_UINT_CMD(command_name, help_str, var_type, print_format, parse_function) \
+	void command_name(int argc, char *argv[]) {                                           \
+		CMD_HELP("value:" help_str " (max:dec)");                                         \
+		var_type max = std::numeric_limits<var_type>::max();                              \
+		                                                                                  \
+		if(argc == 3) {                                                                   \
+			if(parse_dec(argv[2], &max)) return;                                          \
+		}                                                                                 \
+		                                                                                  \
+		var_type value;                                                                   \
+		if(parse_function(argv[1], &value, max)) return;                                  \
+		                                                                                  \
+		printf("Result: " print_format "\n", value);                                      \
 	}
 
 GENERATE_UINT_CMD(dec8_cmd,  "dec", uint8_t,  "%u",   parse_dec)
