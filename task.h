@@ -12,16 +12,6 @@
 	#include "pico/stdlib.h"
 #endif
 
-#if TICK_COUNTER_BITS == 8
-	typedef uint8_t period_t;
-#elif TICK_COUNTER_BITS == 16
-	typedef uint16_t period_t;
-#elif TICK_COUNTER_BITS == 32
-	typedef uint32_t period_t;
-#else
-	#error "Wrong TICK_COUNTER_BITS. Please use 8, 16 or 32.".
-#endif
-
 // Task execution mode
 enum run_mode_t {
 	os_run = 0,
@@ -43,8 +33,8 @@ enum os_t {
 
 struct task_control_t {														// Task control structure
 	void (*task_ptr)(run_mode_t);											// Pointer to the task which has to be executed
-	period_t counter;
-	period_t period;
+	uint16_t counter;
+	uint16_t period;
 	bool flag;																// True is the task has to be executed in the next loop of the scheduler
 };
 
@@ -52,9 +42,9 @@ struct task_control_t {														// Task control structure
 void task_init(void);
 void task_deinit(void);
 void task_scheduler(void);
-os_t task_add(void (*task_ptr)(run_mode_t), period_t period_ms);
+os_t task_add(void (*task_ptr)(run_mode_t), uint16_t period_ms);
 os_t task_remove(void (*task_ptr)(run_mode_t));
-os_t task_period_change(void (*task_ptr)(run_mode_t), period_t period_ms);
+os_t task_period_change(void (*task_ptr)(run_mode_t), uint16_t period_ms);
 bool task_is_running(void (*task_ptr)(run_mode_t));
 const char * task_get_name(void (*task_ptr)(run_mode_t));
 extern const char * task_name;
