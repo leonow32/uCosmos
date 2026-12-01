@@ -31,11 +31,8 @@ enum os_t {
 
 struct task_control_t {														// Task control structure
 	void (*task_ptr)(run_mode_t);											// Pointer to the task which has to be executed
-	// uint16_t counter;
 	uint32_t period;
-	// bool flag;																// True is the task has to be executed in the next loop of the scheduler
-
-	uint32_t last_run_ms;
+	uint32_t next_run_ms;
 };
 
 // Task management
@@ -49,7 +46,8 @@ bool task_is_running(void (*task_ptr)(run_mode_t));
 const char * task_get_name(void (*task_ptr)(run_mode_t));
 extern const char * task_name;
 
-uint64_t get_time_us(void);
+uint64_t time_get_us(void);
+uint32_t time_get_ms(void);
 
 #if USE_CMD_TASK_MONITOR
 	void task_monitor_cmd(int argc, char * argv[]);
@@ -71,15 +69,15 @@ class ExecutionTimer {
 
 		void begin(void) {
 			time_end   = 0;
-			time_begin = get_time_us();
+			time_begin = time_get_us();
 		}
 
 		void end(void) {
-			time_end = get_time_us();
+			time_end = time_get_us();
 		}
 
 		uint64_t get(void) {
-			return time_end ? (time_end - time_begin) : (get_time_us() - time_begin);
+			return time_end ? (time_end - time_begin) : (time_get_us() - time_begin);
 		}
 
 		void print(const char * text = nullptr) {
