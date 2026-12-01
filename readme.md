@@ -899,6 +899,9 @@ You can try the command `colors` on the console. It is available if `USE_CMD_COL
 
 The project has been under continuous development since 2011.
 
+## 5.6.0 - 
+* 
+
 ## 5.5.0 - 2026.12.01
 * Added a second list of commands, which are available after prior authentication.
 
