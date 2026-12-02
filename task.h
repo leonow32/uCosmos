@@ -3,14 +3,8 @@
 
 #include "../_config/_config.h"
 #include "../_config/uCosmos_config.h"
+#include "log.h"
 #include <cstdio>
-
-#if ESP_PLATFORM
-	#include "esp_timer.h"
-	#include "freertos/FreeRTOS.h"
-#elif PICO_RP2040 || PICO_RP2350
-	#include "pico/stdlib.h"
-#endif
 
 // Task execution mode
 enum run_mode_t {
@@ -27,6 +21,8 @@ enum os_t {
 	os_no_free_slot,
 	os_not_found,
 	os_task_already_created,
+	os_period_under_range,
+	os_period_over_range,
 };
 
 struct task_control_t {														// Task control structure

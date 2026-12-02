@@ -5,11 +5,7 @@
 #include <string.h>
 
 #if ESP_PLATFORM
-	#include "esp_timer.h"
-	#include "freertos/task.h"
-#elif PICO_RP2040 || PICO_RP2350
-	// #include "pico/stdlib.h"
-	// #include "hardware/sync.h"
+	#include "freertos/FreeRTOS.h"
 #endif
 
 uint64_t time_get_us(void) {
@@ -171,6 +167,8 @@ static const char * debug_res(os_t result) {
 		case os_no_free_slot:				return("no free slot");
 		case os_not_found:					return("not found");
 		case os_task_already_created:		return("already created");
+		case os_period_under_range:			return("period under range");
+		case os_period_over_range:			return("period over range");
 	}
 
 	return "?";
@@ -262,11 +260,12 @@ void task_scheduler(void) {
 					
 					task_ptr(os_run);													// Task execution
 					
-					task_table[i].next_run_ms += task_table[i].period;
-
-					// do {
-					// 	task_table[i].next_run_ms += task_table[i].period;
-					// } while((int32_t)(now_ms - task_table[i].next_run_ms) >= 0);
+					if(task_table[i].task_ptr) {
+						now_ms = time_get_ms();
+						do {
+							task_table[i].next_run_ms += task_table[i].period;
+						} while((int32_t)(now_ms - task_table[i].next_run_ms) >= 0);
+					}
 
 					#if DIAG_USE
 						diag_update(task_ptr, execution_timer.get(), period);
@@ -302,6 +301,8 @@ void task_scheduler(void) {
 os_t task_add(void (*task_ptr)(run_mode_t), uint32_t period_ms) {
 	uint8_t slot_number;
 	if(task_ptr == nullptr)										return debug_print(os_nullptr, __func__, task_ptr, period_ms);
+	if(period_ms == 0)											return debug_print(os_period_under_range, __func__, task_ptr, period_ms);
+	if(period_ms > INT32_MAX)									return debug_print(os_period_over_range, __func__, task_ptr, period_ms);
 	if(task_check_running(task_ptr)) 							return debug_print(os_task_already_created, __func__, task_ptr, period_ms);
 	if(task_find_free_slot(&slot_number) == os_no_free_slot)	return debug_print(os_no_free_slot, __func__, task_ptr, period_ms);
 
@@ -323,11 +324,12 @@ os_t task_remove(void (*task_ptr)(run_mode_t)) {
 	if(task_ptr == nullptr)										return debug_print(os_nullptr, __func__, task_ptr, 0);
 	if(task_find(task_ptr, &slot_number)) 						return debug_print(os_not_found, __func__, task_ptr, 0);
 	
+	task_ptr(os_destructor);													// Execute task destructor
+
 	task_table[slot_number].task_ptr    = nullptr;								// Clear task from the array
 	task_table[slot_number].period      = 0;
 	task_table[slot_number].next_run_ms = 0;
 
-	task_ptr(os_destructor);													// Execute task destructor
 	return debug_print(os_ok, __func__, task_ptr, 0);
 }
 
@@ -335,6 +337,8 @@ os_t task_remove(void (*task_ptr)(run_mode_t)) {
 os_t task_period_change(void (*task_ptr)(run_mode_t), uint32_t period_ms) {
 	uint8_t slot_number;
 	if(task_ptr == nullptr)										return debug_print(os_nullptr, __func__, task_ptr, period_ms);
+	if(period_ms == 0)											return debug_print(os_period_under_range, __func__, task_ptr, period_ms);
+	if(period_ms > INT32_MAX)									return debug_print(os_period_over_range, __func__, task_ptr, period_ms);
 	if(task_find(task_ptr, &slot_number))						return debug_print(os_not_found, __func__, task_ptr, period_ms);
 	
 	task_table[slot_number].period      = period_ms;
