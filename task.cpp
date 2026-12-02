@@ -244,6 +244,11 @@ void task_deinit(void) {
 	exit_request = true;
 }
 
+int64_t wakeup_callback(alarm_id_t id, void *user_data) {
+	LOGI("%s(id=%ld, user_data=%08lX)", __func__, id, user_data);
+	return 0;
+}
+
 void task_scheduler(void) {
 	while(1) {
 		for(int i=0; i<TASK_MAXCOUNT; i++) {
@@ -288,11 +293,31 @@ void task_scheduler(void) {
 			return;
 		}
 
+		uint32_t next_wake = UINT32_MAX;
+		for(int i=0; i<TASK_MAXCOUNT; i++) {
+			if(task_table[i].task_ptr) {
+				if(task_table[i].next_run_ms < next_wake) {
+					next_wake = task_table[i].next_run_ms;
+				}
+			}
+		}
+
+		uint32_t sleep_time = next_wake - time_get_ms();
+		// printf("%lu\n", sleep_time);
+
+		if(next_wake == UINT32_MAX) {
+			LOGW("No more tasks");
+			// return;
+		}
+
 		#if ESP_PLATFORM
 			vTaskDelay(1);
 		#elif PICO_RP2040 || PICO_RP2350
-			tight_loop_contents();
+			// sleep_ms(sleep_time);
+			sleep_until(make_timeout_time_ms(sleep_time));
+			// add_alarm_in_ms(sleep_time, wakeup_callback, nullptr, true);
 			// __asm("  wfi");
+			tight_loop_contents();
 		#endif
 	}
 }
