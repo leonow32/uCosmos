@@ -7,7 +7,7 @@
 	#include "esp_timer.h"
 #elif PICO_RP2040 || PICO_RP2350
 	#include <stdio.h>	
-	#include "pico/stdlib.h"
+	// #include "pico/stdlib.h"
 #endif
 
 // ANSI text format and color codes
