@@ -244,10 +244,10 @@ void task_deinit(void) {
 	exit_request = true;
 }
 
-int64_t wakeup_callback(alarm_id_t id, void *user_data) {
-	LOGI("%s(id=%ld, user_data=%08lX)", __func__, id, user_data);
-	return 0;
-}
+// int64_t wakeup_callback(alarm_id_t id, void *user_data) {
+// 	LOGI("%s(id=%ld, user_data=%08lX)", __func__, id, user_data);
+// 	return 0;
+// }
 
 void task_scheduler(void) {
 	while(1) {
@@ -302,13 +302,13 @@ void task_scheduler(void) {
 			}
 		}
 
-		uint32_t sleep_time = next_wake - time_get_ms();
+		// uint32_t sleep_time = next_wake - time_get_ms();
 		// printf("%lu\n", sleep_time);
 
-		if(next_wake == UINT32_MAX) {
-			LOGW("No more tasks");
-			// return;
-		}
+		// if(next_wake == UINT32_MAX) {
+		// 	LOGW("No more tasks");
+		// 	// return;
+		// }
 
 		#if ESP_PLATFORM
 			vTaskDelay(1);
