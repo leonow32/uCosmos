@@ -356,16 +356,27 @@ void task_scheduler(void) {
 			return;
 		}
 
-		uint32_t next_wake = UINT32_MAX;
+		// uint32_t next_wake = UINT32_MAX;
+		// for(int i=0; i<TASK_MAXCOUNT; i++) {
+		// 	if(task_table[i].task_ptr) {
+		// 		if(task_table[i].next_run_ms < next_wake) {
+		// 			next_wake = task_table[i].next_run_ms;
+		// 		}
+		// 	}
+		// }
+
+		uint32_t sleep_time_ms = UINT32_MAX;
+		uint32_t now_ms = time_get_ms();
 		for(int i=0; i<TASK_MAXCOUNT; i++) {
 			if(task_table[i].task_ptr) {
-				if(task_table[i].next_run_ms < next_wake) {
-					next_wake = task_table[i].next_run_ms;
+				uint32_t task_delay = task_table[i].next_run_ms - now_ms;
+				if(task_delay < sleep_time_ms) {
+					sleep_time_ms = task_delay;
 				}
 			}
 		}
 
-		uint32_t sleep_time = next_wake - time_get_ms();
+		// uint32_t sleep_time = next_wake - time_get_ms();
 		// printf("%lu\n", sleep_time);
 
 		// if(next_wake == UINT32_MAX) {
@@ -373,7 +384,8 @@ void task_scheduler(void) {
 		// 	// return;
 		// }
 
-		scheduler_sleep(sleep_time);
+		// scheduler_sleep(sleep_time);
+		scheduler_sleep(sleep_time_ms);
 
 		// #if ESP_PLATFORM
 		// 	vTaskDelay(1);
