@@ -2,7 +2,7 @@
 #include <cmath>
 #include <string.h>
 #include <type_traits>
-#include "log.h"
+#include "hal.h"
 #include "console.h"
 #include "../_config/_commands.h"
 
@@ -41,19 +41,25 @@ void console_task(run_mode_t run_mode) {
 	if(run_mode == os_run) {
 		while(1) {																			// Process all the characters in the input stream
 
-			#if ESP_PLATFORM				
-				int chr = getchar();														// getchar() is non-blocking on ESP32
-				if(chr == EOF) {
-					return;
-				}
-			#elif PICO_RP2040 || PICO_RP2350
-				int chr = getchar_timeout_us(0);											// Read a character from console input
-				if(chr == PICO_ERROR_TIMEOUT) {
-					return;
-				}
-			#else
-				#error "Platform not supported"
-			#endif
+			// #if ESP_PLATFORM				
+			// 	int chr = getchar();														// getchar() is non-blocking on ESP32
+			// 	if(chr == EOF) {
+			// 		return;
+			// 	}
+			// #elif PICO_RP2040 || PICO_RP2350
+			// 	int chr = getchar_timeout_us(0);											// Read a character from console input
+			// 	if(chr == PICO_ERROR_TIMEOUT) {
+			// 		return;
+			// 	}
+			// #else
+			// 	#error "Platform not supported"
+			// #endif
+
+			char chr = hal_getchar();
+
+			if(chr == NUL) {																// IF getchar timeout occured or NUL received
+				return;
+			}
 
 			if(chr == ESC) {																// If the received char is ESCAPE - clear the buffer and display the prompt
 				received_cnt = 0;

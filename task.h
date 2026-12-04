@@ -3,7 +3,7 @@
 
 #include "../_config/_config.h"
 #include "../_config/uCosmos_config.h"
-#include "log.h"
+#include "hal.h"
 #include <cstdio>
 
 // Task execution mode
@@ -41,9 +41,6 @@ os_t task_period_change(void (*task_ptr)(run_mode_t), uint32_t period_ms);
 bool task_is_running(void (*task_ptr)(run_mode_t));
 const char * task_get_name(void (*task_ptr)(run_mode_t));
 extern const char * task_name;
-
-uint64_t time_get_us(void);
-uint32_t time_get_ms(void);
 
 #if USE_CMD_TASK_MONITOR
 	void task_monitor_cmd(int argc, char * argv[]);

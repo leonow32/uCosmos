@@ -184,7 +184,8 @@ your_project
     │   commands.hxx
     │   console.cpp
     │   console.h
-    │   log.h
+    │   hal.cpp
+    │   hal.h
     │   readme.md                  - You are reading this file
     │   task.cpp
     │   task.h

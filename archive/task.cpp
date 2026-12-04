@@ -1,5 +1,5 @@
 #include "../_config/_config.h"
-#include "log.h"
+#include "hal.h"
 #include "task.h"
 #include "uCosmos.h"
 #include <string.h>

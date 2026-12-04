@@ -3,7 +3,7 @@
 #include <string.h>
 #include "commands.h"
 #include "console.h"
-#include "log.h"
+#include "hal.h"
 
 #if USE_CMD_EXIT
 void exit_cmd(int argc, char * argv[]) {

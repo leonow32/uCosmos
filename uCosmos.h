@@ -4,11 +4,11 @@
 #include "../_config/_config.h"
 #include "../_config/uCosmos_config.h"
 #include "console.h"
-#include "log.h"
+#include "hal.h"
 #include "task.h"
 
 #if UCOSMOS_CONFIG_VERSION < 261204
-	#error "The version of the configuration file stored in the repository is not supported.. Please copy `uCosmos/template/uCosmos_config.h` to your `_config` folder"
+	#error "The version of the configuration file stored in the repository is not supported. Please copy `uCosmos/template/uCosmos_config.h` to your `_config` folder."
 #endif
 
 #define UCOSMOS_VERSION_MAJOR 5
