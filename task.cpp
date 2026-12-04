@@ -68,7 +68,7 @@
 	}
 
 	static void scheduler_sleep(uint32_t time_ms) {
-		// LOGD("%s(%lu)", __func__, time_ms);
+		LOGD("%s(%lu)", __func__, time_ms);
 		if(time_ms == 0) 	return;
 
 		scheduler_wakeup = false;
@@ -314,9 +314,10 @@ void task_deinit(void) {
 
 void task_scheduler(void) {
 	while(1) {
+		uint32_t now_ms = time_get_ms();
+
 		for(int i=0; i<TASK_MAXCOUNT; i++) {
 			void (*task_ptr)(run_mode_t) = task_table[i].task_ptr;
-			uint32_t now_ms = time_get_ms();
 
 			if(task_ptr) {
 				if((int32_t)(now_ms - task_table[i].next_run_ms) >= 0) {
@@ -343,60 +344,40 @@ void task_scheduler(void) {
 		}
 
 		if(exit_request) {
-			LOGI("exit request");
-
+			LOGW("Exit request");
 			for(int i=0; i<TASK_MAXCOUNT; i++) {
-				void (*task_ptr)(run_mode_t) = task_table[i].task_ptr;
-
-				if(task_ptr) {
-					task_remove(task_ptr);
+				if(task_table[i].task_ptr) {
+					task_remove(task_table[i].task_ptr);
 				}
 			}
 
 			return;
 		}
 
-		// uint32_t next_wake = UINT32_MAX;
-		// for(int i=0; i<TASK_MAXCOUNT; i++) {
-		// 	if(task_table[i].task_ptr) {
-		// 		if(task_table[i].next_run_ms < next_wake) {
-		// 			next_wake = task_table[i].next_run_ms;
-		// 		}
-		// 	}
-		// }
-
+		now_ms = time_get_ms();
 		uint32_t sleep_time_ms = UINT32_MAX;
-		uint32_t now_ms = time_get_ms();
+
 		for(int i=0; i<TASK_MAXCOUNT; i++) {
 			if(task_table[i].task_ptr) {
-				uint32_t task_delay = task_table[i].next_run_ms - now_ms;
-				if(task_delay < sleep_time_ms) {
-					sleep_time_ms = task_delay;
+				int32_t task_delay = int32_t(task_table[i].next_run_ms - now_ms);
+
+				if(task_delay <= 0) {
+					sleep_time_ms = 0;
+					break;
+				}
+
+				if(uint32_t(task_delay) < sleep_time_ms) {
+					sleep_time_ms = uint32_t(task_delay);
 				}
 			}
 		}
 
-		// uint32_t sleep_time = next_wake - time_get_ms();
-		// printf("%lu\n", sleep_time);
+		if(sleep_time_ms == UINT32_MAX) {
+			LOGW("No tasks");
+			return;
+		}
 
-		// if(next_wake == UINT32_MAX) {
-		// 	LOGW("No more tasks");
-		// 	// return;
-		// }
-
-		// scheduler_sleep(sleep_time);
 		scheduler_sleep(sleep_time_ms);
-
-		// #if ESP_PLATFORM
-		// 	vTaskDelay(1);
-		// #elif PICO_RP2040 || PICO_RP2350
-		// 	// sleep_ms(sleep_time);
-		// 	// sleep_until(make_timeout_time_ms(sleep_time));
-		// 	sleep_until(make_timeout_time_ms(5000));
-		// 	// add_alarm_in_ms(sleep_time, wakeup_callback, nullptr, true);
-		// 	// __asm("  wfi");
-		// 	tight_loop_contents();
-		// #endif
 	}
 }
 
