@@ -68,7 +68,7 @@
 	}
 
 	static void scheduler_sleep(uint32_t time_ms) {
-		LOGD("%s(%lu)", __func__, time_ms);
+		// LOGD("%s(%lu)", __func__, time_ms);
 		if(time_ms == 0) 	return;
 
 		scheduler_wakeup = false;
@@ -307,11 +307,6 @@ void task_deinit(void) {
 	exit_request = true;
 }
 
-// int64_t wakeup_callback(alarm_id_t id, void *user_data) {
-// 	LOGI("%s(id=%ld, user_data=%08lX)", __func__, id, user_data);
-// 	return 0;
-// }
-
 void task_scheduler(void) {
 	while(1) {
 		uint32_t now_ms = time_get_ms();
@@ -328,12 +323,12 @@ void task_scheduler(void) {
 					#endif
 					
 					task_ptr(os_run);													// Task execution
-					
+
 					if(task_table[i].task_ptr) {
 						now_ms = time_get_ms();
-						do {
-							task_table[i].next_run_ms += task_table[i].period;
-						} while((int32_t)(now_ms - task_table[i].next_run_ms) >= 0);
+						uint32_t delta  = now_ms - task_table[i].next_run_ms;
+						uint32_t skips  = delta / task_table[i].period;
+						task_table[i].next_run_ms += (skips + 1) * task_table[i].period;
 					}
 
 					#if DIAG_USE

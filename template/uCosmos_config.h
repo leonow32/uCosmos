@@ -1,13 +1,12 @@
 #ifndef UCOSMOS_CONFIG_H_
 #define UCOSMOS_CONFIG_H_
 
-#define UCOSMOS_CONFIG_VERSION				261129
+#define UCOSMOS_CONFIG_VERSION				261204
 
 #if PRODUCT_DEMO
 
 	// Task manager config
 	#define TASK_MAXCOUNT					10				// Maximum number of tasks running simultaneously
-	#define TICK_PERIOD_MS					10				// Period of the system timer in ms, range 1-1000
 	#define SHOW_SPLASH_SCREEN_AT_START		true			// Should the system logo be displayed at startup?
 	
 	// Console config

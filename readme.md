@@ -5,11 +5,15 @@ What is uCosmos?
 * **OS** - Operating System
 * **MOS** - Metal Oxide Semiconductor (yeah, that's dumb...)
 
-This is a simple, single-threaded, single-core lightweight cooperative scheduler and command-line interpreter designed for microcontrollers. It currently supports microcontrollers such as the Espressif ESP32, as well as the Raspberry Pi RP2040, RP2350, and RP2354; however, adding support for other devices is very straightforward. All that is required is a single timer that triggers an interrupt at regular intervals and an input stream for keyboard data, such as a UART or USB interface.
+This is a simple, single-threaded, single-core, tickless lightweight cooperative scheduler and command-line interpreter designed for microcontrollers. It currently supports microcontrollers such as the Espressif ESP32, as well as the Raspberry Pi RP2040, RP2350, and RP2354; however, adding support for other devices is very straightforward. All that is required is:
+
+- an absolute time clock to ensure all tasks are executed according to the schedule,
+- a single timer to wake the processor from its sleep state between task executions,
+- an input/output stream - for most cases UART or USB interface.
 
 ## Features
 
-- Cooperative, non-preemptive scheduler driven by a single hardware timer.
+- Cooperative, non-preemptive, tickless task scheduler.
 - Periodic tasks with configurable periods.
 - Full task lifecycle supported: constructor, destructor, run and identification.
 - A built-in command-line interpreter that generates standard `argc` and `argv` data.
@@ -44,9 +48,15 @@ uCosmos may be a better choice than a traditional RTOS when:
 - Debugging simplicity is important,
 - The application does not require preemption or blocking APIs.
 
-## Table of contents
+## Supported platforms
 
-- [Supported platforms](#supported-platforms)
+| Platform                 | Toolchain |
+|--------------------------|-----------|
+| Espressif ESP32          | ESP-IDF   |
+| Raspberry Pi Pico RP2xxx | Pico SDK  |
+
+# Table of contents
+
 - [Hello World!](#hello-world)
 - [Architecture overview](#architecture-overview)
   - [Folder tree](#folder-tree)
@@ -64,6 +74,7 @@ uCosmos may be a better choice than a traditional RTOS when:
 - [Command line](#command-line)
   - [Command line basics](#command-line-basics)
   - [Command list](#command-list)
+  - [Commands available after authentication](#commands-available-after-authentication)
   - [Creating custom commands](#creating-custom-commands)
   - [Command help](#command-help)
   - [Argument parsers](#argument-parsers)
@@ -80,13 +91,6 @@ uCosmos may be a better choice than a traditional RTOS when:
 - [Logs](#logs)
   - [Formatting and colors](#formatting-and-colors)
 - [Change log](#change-log)
-
-## Supported platforms
-
-| Platform                 | Toolchain |
-|--------------------------|-----------|
-| Espressif ESP32          | ESP-IDF   |
-| Raspberry Pi Pico RP2xxx | Pico SDK  |
 
 # Hello World!
 
@@ -152,7 +156,7 @@ your_project
 │       lcd_display_config.h       - Config file for LCD Display component
 │       uCosmos_config.h           - Config file for uCosmos component
 │
-├── clock                          - Example of a very simple component: no config file, no commands
+├── clock                          - Example of a very simple component
 │       clock.cpp
 │       clock.h
 │
@@ -321,7 +325,7 @@ Note two important details. At the end of the configuration for each product, we
 
 # Task management
 
-A task is, in essence, a C++ function written in a specific way. This function is invoked by the system scheduler at a configured period (or, more precisely, no more frequently than at a configured period) and continues to run until it completes its execution and returns via `return` instruction. There are no mechanisms for task preemption, nor are there separate stacks for each task-unlike in FreeRTOS. This solution is simple and effective, but it is important to note that **if a single task hangs, the entire system will hang**.
+A task is, in essence, a C++ function written in a specific way. This function is executed by the system scheduler at a configured period (or, more precisely, no more frequently than at a configured period) and continues to run until it completes its execution and returns via `return` instruction. There are no mechanisms for task preemption, nor are there separate stacks for each task-unlike in FreeRTOS. This solution is simple and effective, but it is important to note that **if a single task hangs, the entire system will hang**.
 
 A task function always returns `void` and accepts a single argument, `run_mode`, which defines the mode in which the task is called. Possible values ​​include:
 - `os_run` – a standard, periodic execution.
@@ -329,7 +333,7 @@ A task function always returns `void` and accepts a single argument, `run_mode`,
 - `os_destructor` – the task destructor, called after the task is removed from the scheduler’s task array.
 - `os_id` – an identification call, used solely to retrieve the task's name for diagnostic purposes.
 
-There is an important detail regarding the task destructor when a task removes itself. In such a case, the task is invoked by the scheduler with the `os_run` argument. To initiate its own removal, the task calls the `task_remove()` function, passing itself as an argument. `task_remove()` then triggers the task's destructor; however, once the destructor finishes, execution returns to the main body of the task function. This means that a task that has initiated its own removal continues to execute for a short period until it reaches its own `return` statement. Therefore, **it is good practice for the removal of a task to be the last instruction that the task executes, immediately followed by a `return` statement**.
+There is an important detail regarding the task destructor when a task removes itself. In such a case, the task is executed by the scheduler with the `os_run` argument. To initiate its own removal, the task calls the `task_remove()` function, passing itself as an argument. `task_remove()` then triggers the task's destructor; however, once the destructor finishes, execution returns to the main body of the task function. This means that a task that has initiated its own removal continues to execute for a short period until it reaches its own `return` statement. Therefore, **it is good practice for the removal of a task to be the last instruction that the task executes, immediately followed by a `return` statement**.
 
 ## Task template
 
@@ -386,7 +390,7 @@ void template_task(run_mode_t run_mode) {
 
 ## Adding a task
 
-To add a task to the scheduler's task table, call the function `os_t task_add(void (*task_ptr)(run_mode_t), uint16_t period_ms)`, where `task_ptr` is a pointer to the task and `period_ms` is the task's requested execution period given in milliseconds. After adding the task, it is called with the `os_constructor` argument. The constructor is called immediately and synchronously from `task_add()`.
+To add a task to the scheduler's task table, call the function `os_t task_add(void (*task_ptr)(run_mode_t), uint32_t period_ms)`, where `task_ptr` is a pointer to the task and `period_ms` is the task's requested execution period given in milliseconds. After adding the task, it is called with the `os_constructor` argument. The constructor is called immediately and synchronously from `task_add()`. The first task execution occurs after the `period_ms` time has elapsed.
 
 Examples:
 
@@ -400,10 +404,10 @@ This function can return one of the following values:
 
 - `os_ok` – success.
 - `os_nullptr` – the `task_ptr` argument is `nullptr`.
-- `os_task_period_under_range` – the task was not added because its execution period is shorter than the system tick period, defined by the `TICK_PERIOD_MS` parameter in the configuration file.
+- `os_period_under_range` - the task was not added because its execution period is lower than 1 millisecond.
+- `os_period_over_range` - the task was not added because its execution period is greater than 0x7FFFFFFF milliseconds (24 days).
 - `os_task_already_created` – the specified task has already been added; duplicate tasks cannot be added.
 - `os_no_free_slot` – no space available in the task array; consider increasing the `TASK_MAXCOUNT` parameter in the configuration file.
-- `os_period_rounded` – the task was added, but since the requested period is not a multiple of `TICK_PERIOD_MS`, the period has been rounded.
 
 ## Removing a task
 
@@ -425,7 +429,7 @@ This function can return one of the following values:
 
 ## Changing a task period
 
-To change the execution period of a task, call the function `os_t task_period_change(void (*task_ptr)(run_mode_t), uint16_t period_ms)`, where `task_ptr` is a pointer to the task and `period_ms` is the task's execution period given in milliseconds.
+To change the execution period of a task, call the function `os_t task_period_change(void (*task_ptr)(run_mode_t), uint32_t period_ms)`, where `task_ptr` is a pointer to the task and `period_ms` is the task's execution period given in milliseconds.
 
 Examples:
 
@@ -440,8 +444,8 @@ This function can return one of the following values:
 - `os_ok` – success.
 - `os_nullptr` – the `task_ptr` argument is `nullptr`.
 - `os_not_found` - the specified task is not present in the scheduler's task array.
-- `os_task_period_under_range` – operation not possible because its execution period is shorter than the system tick period, defined by the `TICK_PERIOD_MS` parameter in the configuration file.
-- `os_period_rounded` – the period has been changed, but since the requested period is not a multiple of `TICK_PERIOD_MS`, the period has been rounded.
+- `os_period_under_range` - the task was not added because its execution period is lower than 1 millisecond.
+- `os_period_over_range` - the task was not added because its execution period is greater than 0x7FFFFFFF milliseconds (24 days).
 
 ## Checking whether a task is added
 
@@ -544,7 +548,7 @@ If the `CONSOLE_USE_AUTH` option is enabled in the `_config/_uCosmos_config.h` f
 
 The list of commands available after authentication is defined in the `_config/_commands_auth.h` file. This file functions in the same way as the command list discussed previously.
 
-To access these hidden commands, use the `console_authenticate(bool value)` function. Passing `true` makes the hidden commands visible, while `false` hides them. Note that you must implement an authentication procedure—for example, by hashing a password using the SHA256 algorithm and verifying that the resulting hash matches the one stored in Flash memory.
+To access these hidden commands, use the `console_authenticate(bool value)` function. Passing `true` makes the hidden commands visible, while `false` hides them. Note that you must implement an authentication procedure - for example, by hashing a password using the SHA256 algorithm and verifying that the resulting hash matches the one stored in Flash memory.
 
 For demonstration purposes, set `USE_CMD_AUTH` to `true`. This enables the `auth` command, which accepts an argument of `1` or `0` to respectively enable or disable the authenticated mode. The `auth_check` command is included in the list of authenticated commands; therefore, if you attempt to use it without authentication, the system will report that the command is unknown. See the examples in the screenshot below.
 
@@ -585,7 +589,7 @@ It is recommended that you list the argument names and, if useful, their types i
 
 ```c++
 void task_period_change_cmd(int argc, char * argv[]) {
-    CMD_HELP("ptr:hex32 period:dec16");
+    CMD_HELP("ptr:hex32 period:dec32");
     // do something...
 }
 
@@ -899,8 +903,8 @@ You can try the command `colors` on the console. It is available if `USE_CMD_COL
 
 The project has been under continuous development since 2011.
 
-## 5.6.0 - 
-* 
+## 5.6.0 - 2026.12.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+* Changed the scheduler's design concept from a tick-counter-based approach to an absolute-time-based approach, operating as a tickless scheduler. The scheduler concept has been changed from a tick-counter-based approach to an absolute-time, tickless scheduler. As a result, the task execution period is now represented by a 32-bit variable instead of a 16-bit one. Furthermore, the task period can range from 1 ms to 24 days and can be set with a resolution of up to 1 ms.
 
 ## 5.5.0 - 2026.12.01
 * Added a second list of commands, which are available after prior authentication.
