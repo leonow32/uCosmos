@@ -19,16 +19,16 @@ void exit_cmd(int argc, char * argv[]) {
 	
 	// Add new task with requested period
 	void task_add_cmd(int argc, char * argv[]) {
-		CMD_HELP("ptr:hex32 period:dec16");
+		CMD_HELP("ptr:hex32 period:dec32");
 		
 		// Argument 1 - task ptr
 		uint32_t ptr;
-		if(parse_uint(argv[1], &ptr, 16)) return;
+		if(parse_hex(argv[1], &ptr)) return;
 		void (*task_ptr)(run_mode_t) = (void (*)(run_mode_t))(ptr);
 		
 		// Argument 2 - period
-		uint16_t period;
-		if(parse_uint(argv[2], &period)) return;
+		uint32_t period;
+		if(parse_dec(argv[2], &period)) return;
 		
 		// Execute command
 		task_add(task_ptr, period);
@@ -40,7 +40,7 @@ void exit_cmd(int argc, char * argv[]) {
 		
 		// Argument 1 - task ptr
 		uint32_t ptr;
-		if(parse_uint(argv[1], &ptr, 16)) return;
+		if(parse_hex(argv[1], &ptr)) return;
 		void (*task_ptr)(run_mode_t) = (void (*)(run_mode_t))(ptr);
 		
 		// Execute command
@@ -49,16 +49,16 @@ void exit_cmd(int argc, char * argv[]) {
 	
 	// Change task period
 	void task_period_change_cmd(int argc, char * argv[]) {
-		CMD_HELP("ptr:hex32 period:dec16");
+		CMD_HELP("ptr:hex32 period:dec32");
 		
 		// Argument 1 - task ptr
 		uint32_t ptr;
-		if(parse_uint(argv[1], &ptr, 16)) return;
+		if(parse_hex(argv[1], &ptr)) return;
 		void (*task_ptr)(run_mode_t) = (void (*)(run_mode_t))(ptr);
 		
 		// Argument 2 - period
-		uint16_t period;
-		if(parse_uint(argv[2], &period)) return;
+		uint32_t period;
+		if(parse_dec(argv[2], &period)) return;
 		
 		// Execute command
 		task_period_change(task_ptr, period);
@@ -70,7 +70,7 @@ void exit_cmd(int argc, char * argv[]) {
 		
 		// Argument 1 - task ptr
 		uint32_t ptr;
-		if(parse_uint(argv[1], &ptr, 16)) return;
+		if(parse_hex(argv[1], &ptr)) return;
 		void (*task_ptr)(run_mode_t) = (void (*)(run_mode_t))(ptr);
 		
 		// Execute command
@@ -151,19 +151,19 @@ void exit_cmd(int argc, char * argv[]) {
 	}
 
 	void demo1_add_cmd(int argc, char * argv[]) {
-		CMD_HELP("period:dec16");
+		CMD_HELP("period:dec32");
 		
-		uint16_t period;
-		if(parse_uint(argv[1], &period)) return;
+		uint32_t period;
+		if(parse_dec(argv[1], &period)) return;
 		
 		task_add(demo1_task, period);
 	}
 
 	void demo2_add_cmd(int argc, char * argv[]) {
-		CMD_HELP("period:dec16");
+		CMD_HELP("period:dec32");
 		
-		uint16_t period;
-		if(parse_uint(argv[1], &period)) return;
+		uint32_t period;
+		if(parse_dec(argv[1], &period)) return;
 		
 		task_add(demo2_task, period);
 	}
