@@ -15,6 +15,7 @@
 	char hal_getchar(void) {
 		int chr = getchar();
 		return chr == EOF ? 0 : char(chr);
+		// uart_read_bytes(..., 0)
 	}
 
 	static volatile bool hal_wakeup = false;
@@ -38,8 +39,8 @@
 			ESP_ERROR_CHECK(esp_timer_create(&timer_args, &hal_timer));
 		}
 		
-		hal_wakeup = false;
 		esp_timer_stop(hal_timer);
+		hal_wakeup = false;
 		ESP_ERROR_CHECK(esp_timer_start_once(hal_timer, uint64_t(time_ms) * 1000));
 
 		while(true) {
@@ -60,9 +61,9 @@
 		return uint32_t(hal_time_us() / 1000);
 	}
 
-	char hal_getchar(void) {
+	int hal_getchar(void) {
 		int chr = getchar_timeout_us(0);											// Read a character from console input
-		return chr == PICO_ERROR_TIMEOUT ? 0 : char(chr);
+		return chr == PICO_ERROR_TIMEOUT ? -1 : chr;
 	}
 
 	static volatile bool hal_wakeup = false;

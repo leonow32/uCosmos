@@ -1,7 +1,7 @@
-#include "_config/_config.h"
 #ifndef INTERPRETER_COMMANDS_H_
 #define INTERPRETER_COMMANDS_H_
 
+#include "_config/_config.h"
 #include "uCosmos/console.h"
 #include "uCosmos/commands.h"
 

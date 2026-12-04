@@ -87,7 +87,7 @@ uCosmos may be a better choice than a traditional RTOS when:
     - [Time](#time)
 - [Diagnostic tools](#diagnostic-tools)
     - [Task monitor](#task-monitor)
-	- [Time measurement](#time-measurement)
+    - [Time measurement](#time-measurement)
 - [Logs](#logs)
   - [Formatting and colors](#formatting-and-colors)
 - [Change log](#change-log)
@@ -290,7 +290,7 @@ Let’s look at how component configuration files work, using the `clock` compon
 
 Next, copy the default configuration as many times as you have products; for instance, the example below shows two configurations - one for `PRODUCT_BASIC` and one for `PRODUCT_PREMIUM`. If several products share an identical configuration, you can group them using the `||` operator, like this: `PRODUCT_BASIC || PRODUCT_PREMIUM`. In our example, the configuration for these two products differs slightly.
 
-Note two important details. At the end of the configuration for each product, we define `#define CLOCK_CONFIG_DONE`. This helps identify errors that might occur if you add a new product to the main configuration but forget to include a specific component. In such a case, the compilation process will trigger an `#error "Missing config"` rather than a flood of messages reporting that certain variables could not be found. Secondly, there is `#define CLOCK_CONFIG_VERSION 261116`, which records the date the configuration template was last updated, in `YYMMDD` format. Keep in mind that the component code resides in the submodule, while the configuration file belongs to your own repository. If you update the submodule, the new version may include configuration changes that you will need to transfer from the template to your file in the `_config` folder. If it turns out that a component submodule requires an update to its configuration file, you will receive the following message: `#error "The version of the configuration file stored in the repository is not supported.. Please copy clock/template/clock_config.h to your _config folder"`.
+Note two important details. At the end of the configuration for each product, we define `#define CLOCK_CONFIG_DONE`. This helps identify errors that might occur if you add a new product to the main configuration but forget to include a specific component. In such a case, the compilation process will trigger an `#error "Missing config"` rather than a flood of messages reporting that certain variables could not be found. Secondly, there is `#define CLOCK_CONFIG_VERSION 261116`, which records the date the configuration template was last updated, in `YYMMDD` format. Keep in mind that the component code resides in the submodule, while the configuration file belongs to your own repository. If you update the submodule, the new version may include configuration changes that you will need to transfer from the template to your file in the `_config` folder. If it turns out that a component submodule requires an update to its configuration file, you will receive the following message: `#error "The version of the configuration file stored in the repository is not supported. Please copy clock/template/clock_config.h to your _config folder."`.
 
 ```c++
 // File _config/clock_config.h
@@ -907,6 +907,7 @@ The project has been under continuous development since 2011.
 ## 5.6.0 - 2026.12.05
 * Changed the scheduler's design concept from a tick-counter-based approach to an absolute-time-based approach, operating as a tickless scheduler. The scheduler concept has been changed from a tick-counter-based approach to an absolute-time, tickless scheduler. As a result, the task execution period is now represented by a 32-bit variable instead of a 16-bit one. Furthermore, the task period can range from 1 ms to 24 days and can be set with a resolution of up to 1 ms.
 * Added `hal.cpp` and `hal.h` files, to which all hardware dependent functions and definitions have been moved, ensuring that all other files remain hardware independent.
+* Added example of `_config.h` file to `template` folder.
 
 ## 5.5.0 - 2026.12.01
 * Added a second list of commands, which are available after prior authentication.

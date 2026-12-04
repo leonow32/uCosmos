@@ -1,6 +1,7 @@
 #include "../_config/_config.h"
 
 #include <string.h>
+#include <limits>
 #include "commands.h"
 #include "console.h"
 #include "hal.h"

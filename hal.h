@@ -1,7 +1,7 @@
 #ifndef UCOSMOS_HAL_H_
 #define UCOSMOS_HAL_H_
 
-#include <stdint.h>
+#include <stdio.h>
 
 // ANSI text format and color codes
 #define FORMAT_RESET		"\x1B[0m"
@@ -66,6 +66,6 @@
 uint64_t hal_time_us(void);
 uint32_t hal_time_ms(void);
 void     hal_sleep(uint32_t time_ms);
-char     hal_getchar(void);
+int      hal_getchar(void);
 
 #endif

@@ -242,10 +242,10 @@ void task_scheduler(void) {
 					
 					task_ptr(os_run);													// Task execution
 
-					if(task_table[i].task_ptr) {
+					if(task_table[i].task_ptr == task_ptr) {							// If the task is still present in the slot and has not been changed to other one
 						now_ms = hal_time_ms();
-						uint32_t delta  = now_ms - task_table[i].next_run_ms;
-						uint32_t skips  = delta / task_table[i].period;
+						uint32_t delta = now_ms - task_table[i].next_run_ms;
+						uint32_t skips = delta / task_table[i].period;
 						task_table[i].next_run_ms += (skips + 1) * task_table[i].period;
 					}
 

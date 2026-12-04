@@ -40,9 +40,9 @@ static void prompt_show(void) {
 void console_task(run_mode_t run_mode) {
 	if(run_mode == os_run) {
 		while(1) {																			// Process all the characters in the input stream
-			char chr = hal_getchar();														// Get a character from the input or NUL in case no input in the buffer
+			int chr = hal_getchar();														// Get a character from the input or -1 in case no input in the buffer
 
-			if(chr == NUL) {																// If getchar timeout occured or NUL received
+			if(chr == -1) {																	// If no input
 				return;
 			}
 
