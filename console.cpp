@@ -40,24 +40,9 @@ static void prompt_show(void) {
 void console_task(run_mode_t run_mode) {
 	if(run_mode == os_run) {
 		while(1) {																			// Process all the characters in the input stream
+			char chr = hal_getchar();														// Get a character from the input or NUL in case no input in the buffer
 
-			// #if ESP_PLATFORM				
-			// 	int chr = getchar();														// getchar() is non-blocking on ESP32
-			// 	if(chr == EOF) {
-			// 		return;
-			// 	}
-			// #elif PICO_RP2040 || PICO_RP2350
-			// 	int chr = getchar_timeout_us(0);											// Read a character from console input
-			// 	if(chr == PICO_ERROR_TIMEOUT) {
-			// 		return;
-			// 	}
-			// #else
-			// 	#error "Platform not supported"
-			// #endif
-
-			char chr = hal_getchar();
-
-			if(chr == NUL) {																// IF getchar timeout occured or NUL received
+			if(chr == NUL) {																// If getchar timeout occured or NUL received
 				return;
 			}
 

@@ -48,11 +48,6 @@
 #define BACK_CYAN_BRIGHT	"\x1B[106m"
 #define BACK_WHITE_BRIGHT	"\x1B[107m"
 
-uint64_t time_get_us(void);
-uint32_t time_get_ms(void);
-void scheduler_sleep(uint32_t time_ms);
-char hal_getchar(void);
-
 // Logs
 #if ESP_PLATFORM
 	#include "esp_log.h"
@@ -67,5 +62,10 @@ char hal_getchar(void);
 	#define LOGI(text, ...) printf(TEXT_GREEN  "I (%llu) %s: " text FORMAT_RESET "\n", time_us_64() / 1000, __FILE_NAME__, ##__VA_ARGS__)
 	#define LOGD(text, ...) printf(TEXT_WHITE  "D (%llu) %s: " text FORMAT_RESET "\n", time_us_64() / 1000, __FILE_NAME__, ##__VA_ARGS__)
 #endif
+
+uint64_t hal_time_us(void);
+uint32_t hal_time_ms(void);
+void     hal_sleep(uint32_t time_ms);
+char     hal_getchar(void);
 
 #endif

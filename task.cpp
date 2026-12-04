@@ -63,7 +63,7 @@ void diag_clear_cmd(int argc, char * argv[]) {
 		diag_table[i].time_max      = 0;
 		diag_table[i].time_total    = 0;
 	}
-	diag_begin_us = time_get_us();
+	diag_begin_us = hal_time_us();
 	print_ok();
 }
 
@@ -85,7 +85,7 @@ void task_monitor_cmd(int argc, char * argv[]) {
 	}
 	
 	#if DIAG_USE
-		uint64_t period_us = time_get_us() - diag_begin_us;
+		uint64_t period_us = hal_time_us() - diag_begin_us;
 		double   percent_total = 0.0;
 
 		#if DIAG_SORT_BEFORE_PRINT
@@ -227,7 +227,7 @@ void task_deinit(void) {
 
 void task_scheduler(void) {
 	while(1) {
-		uint32_t now_ms = time_get_ms();
+		uint32_t now_ms = hal_time_ms();
 
 		for(int i=0; i<TASK_MAXCOUNT; i++) {
 			void (*task_ptr)(run_mode_t) = task_table[i].task_ptr;
@@ -243,7 +243,7 @@ void task_scheduler(void) {
 					task_ptr(os_run);													// Task execution
 
 					if(task_table[i].task_ptr) {
-						now_ms = time_get_ms();
+						now_ms = hal_time_ms();
 						uint32_t delta  = now_ms - task_table[i].next_run_ms;
 						uint32_t skips  = delta / task_table[i].period;
 						task_table[i].next_run_ms += (skips + 1) * task_table[i].period;
@@ -267,7 +267,7 @@ void task_scheduler(void) {
 			return;
 		}
 
-		now_ms = time_get_ms();
+		now_ms = hal_time_ms();
 		uint32_t sleep_time_ms = UINT32_MAX;
 
 		for(int i=0; i<TASK_MAXCOUNT; i++) {
@@ -290,7 +290,7 @@ void task_scheduler(void) {
 			return;
 		}
 
-		scheduler_sleep(sleep_time_ms);
+		hal_sleep(sleep_time_ms);
 	}
 }
 
@@ -305,7 +305,7 @@ os_t task_add(void (*task_ptr)(run_mode_t), uint32_t period_ms) {
 
 	task_table[slot_number].task_ptr    = task_ptr;
 	task_table[slot_number].period      = period_ms;
-	task_table[slot_number].next_run_ms = time_get_ms() + period_ms;
+	task_table[slot_number].next_run_ms = hal_time_ms() + period_ms;
 
 	#if DIAG_USE
 		diag_add(task_ptr);
@@ -339,7 +339,7 @@ os_t task_period_change(void (*task_ptr)(run_mode_t), uint32_t period_ms) {
 	if(task_find(task_ptr, &slot_number))						return debug_print(os_not_found, __func__, task_ptr, period_ms);
 	
 	task_table[slot_number].period      = period_ms;
-	task_table[slot_number].next_run_ms = time_get_ms() + period_ms;
+	task_table[slot_number].next_run_ms = hal_time_ms() + period_ms;
 
 	return debug_print(os_ok, __func__, task_ptr, period_ms);
 }

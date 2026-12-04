@@ -62,15 +62,15 @@ class ExecutionTimer {
 
 		void begin(void) {
 			time_end   = 0;
-			time_begin = time_get_us();
+			time_begin = hal_time_us();
 		}
 
 		void end(void) {
-			time_end = time_get_us();
+			time_end = hal_time_us();
 		}
 
 		uint64_t get(void) {
-			return time_end ? (time_end - time_begin) : (time_get_us() - time_begin);
+			return time_end ? (time_end - time_begin) : (hal_time_us() - time_begin);
 		}
 
 		void print(const char * text = nullptr) {

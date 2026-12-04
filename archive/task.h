@@ -49,7 +49,7 @@ bool task_is_running(void (*task_ptr)(run_mode_t));
 const char * task_get_name(void (*task_ptr)(run_mode_t));
 extern const char * task_name;
 
-uint64_t time_get_us(void);
+uint64_t hal_time_us(void);
 
 #if USE_CMD_TASK_MONITOR
 	void task_monitor_cmd(int argc, char * argv[]);
@@ -71,15 +71,15 @@ class ExecutionTimer {
 
 		void begin(void) {
 			time_end   = 0;
-			time_begin = time_get_us();
+			time_begin = hal_time_us();
 		}
 
 		void end(void) {
-			time_end = time_get_us();
+			time_end = hal_time_us();
 		}
 
 		uint64_t get(void) {
-			return time_end ? (time_end - time_begin) : (time_get_us() - time_begin);
+			return time_end ? (time_end - time_begin) : (hal_time_us() - time_begin);
 		}
 
 		void print(const char * text = nullptr) {

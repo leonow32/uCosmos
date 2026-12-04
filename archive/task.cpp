@@ -19,7 +19,7 @@
 	#define IRQ_ENABLE()  restore_interrupts_from_disabled(irq_status);
 #endif
 
-uint64_t time_get_us(void) {
+uint64_t hal_time_us(void) {
 	#if ESP_PLATFORM
 		return uint64_t(esp_timer_get_time());
 	#elif PICO_RP2040 || PICO_RP2350
@@ -89,7 +89,7 @@ void diag_clear_cmd(int argc, char * argv[]) {
 		diag_table[i].time_max      = 0;
 		diag_table[i].time_total    = 0;
 	}
-	diag_begin = time_get_us();
+	diag_begin = hal_time_us();
 	print_ok();
 }
 
@@ -113,7 +113,7 @@ void task_monitor_cmd(int argc, char * argv[]) {
 	printf("TickTime: %u ms\n", TICK_PERIOD_MS);
 
 	#if DIAG_USE
-		uint64_t period = time_get_us() - diag_begin_us;
+		uint64_t period = hal_time_us() - diag_begin_us;
 		double   percent_total = 0.0;
 
 		#if DIAG_SORT_BEFORE_PRINT
