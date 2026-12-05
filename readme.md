@@ -21,7 +21,7 @@ This is a simple, single-threaded, single-core, tickless lightweight cooperative
 - CTRL-Z to recall the last command.
 - Rich, type-safe set of argument parsers for 8/16/32/64-bit signed integers, 8/16/32/64-bit unsigned integers, float/double values, ASCII characters, ASCII strings, HEX strings and timestamps.
 - Optional diagnostic subsystem measuring task execution time, overruns, total execution time and total CPU usage.
-- Portable and compact code: the hardware abstraction layer consists of a handful of macros, so porting to a new MCU is very easy.
+- Portable and compact code: the hardware abstraction layer is just a few functions and defines, so porting to a new MCU is very easy.
 
 ## Why use uCosmos?
 
@@ -331,7 +331,7 @@ A task is, in essence, a C++ function written in a specific way. This function i
 A task function always returns `void` and accepts a single argument, `run_mode`, which defines the mode in which the task is called. Possible values ​​include:
 - `os_run` – a standard, periodic execution.
 - `os_constructor` – the task constructor, called immediately after the task is added to the scheduler’s task array.
-- `os_destructor` – the task destructor, called after the task is removed from the scheduler’s task array.
+- `os_destructor` – the task destructor, called before the task is removed from the scheduler’s task array.
 - `os_id` – an identification call, used solely to retrieve the task's name for diagnostic purposes.
 
 There is an important detail regarding the task destructor when a task removes itself. In such a case, the task is executed by the scheduler with the `os_run` argument. To initiate its own removal, the task calls the `task_remove()` function, passing itself as an argument. `task_remove()` then triggers the task's destructor; however, once the destructor finishes, execution returns to the main body of the task function. This means that a task that has initiated its own removal continues to execute for a short period until it reaches its own `return` statement. Therefore, **it is good practice for the removal of a task to be the last instruction that the task executes, immediately followed by a `return` statement**.
@@ -814,7 +814,7 @@ Below the table, two values ​​are displayed:
 
 ## Time measurement
 
-To find out how much time has elapsed since the system started, use the function uint64_t get_time_us().
+To find out how much time has elapsed since the system started, use the function `uint64_t hal_time_us()`.
 
 A more advanced way is to use the `ExecutionTimer` class, which is designed to measure the time between two events. A class starts counting time when its constructor or `.begin()` method is executed. To stop the measurement, call the `.end()` method, and retrieve the result using the `.get()` method. Alternatively, you can use the `.print(const char * text = nullptr)` method, which displays the result on the console, optionally accompanied by a text message if provided. Furthermore, `.print()` displays the time in milliseconds, with microseconds shown after a decimal point, using three significant digits - a format that is both readable and convenient.
 
@@ -905,7 +905,7 @@ You can try the command `colors` on the console. It is available if `USE_CMD_COL
 The project has been under continuous development since 2011.
 
 ## 5.6.0 - 2026.12.05
-* Changed the scheduler's design concept from a tick-counter-based approach to an absolute-time-based approach, operating as a tickless scheduler. The scheduler concept has been changed from a tick-counter-based approach to an absolute-time, tickless scheduler. As a result, the task execution period is now represented by a 32-bit variable instead of a 16-bit one. Furthermore, the task period can range from 1 ms to 24 days and can be set with a resolution of up to 1 ms.
+* Changed the scheduler's design concept from a tick-counter-based approach to an absolute-time-based approach, operating as a tickless scheduler. As a result, the task execution period is now represented by a 32-bit variable instead of a 16-bit one. Furthermore, the task period can range from 1 ms to 24 days and can be set with a resolution of up to 1 ms.
 * Added `hal.cpp` and `hal.h` files, to which all hardware dependent functions and definitions have been moved, ensuring that all other files remain hardware independent.
 * Added example of `_config.h` file to `template` folder.
 
