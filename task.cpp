@@ -227,40 +227,40 @@ void task_deinit(void) {
 
 void task_scheduler(void) {
 	while(1) {
-		uint32_t now_ms = hal_time_ms();
+		uint32_t now_ms = hal_time_ms();												// Save the current time to a variable so that it does not need to be read repeatedly within the loop
 
-		for(int i=0; i<TASK_MAXCOUNT; i++) {
-			void (*task_ptr)(run_mode_t) = task_table[i].task_ptr;
+		for(int i=0; i<TASK_MAXCOUNT; i++) {											// Loop for each task
+			void (*task_ptr)(run_mode_t) = task_table[i].task_ptr;						// A copy of the task pointer, in case it is modified while the task is being executed
 
 			if(task_ptr) {
-				if((int32_t)(now_ms - task_table[i].next_run_ms) >= 0) {
+				if((int32_t)(now_ms - task_table[i].next_run_ms) >= 0) {				// Check whether the current time is later than or equal to the scheduled execution time.
 
 					#if DIAG_USE
-						uint32_t period = task_table[i].period;	
-						ExecutionTimer execution_timer = ExecutionTimer();
+						uint32_t period = task_table[i].period;							// A copy of the period, in case it is modified while the task is being executed
+						ExecutionTimer execution_timer = ExecutionTimer();				// Create an instance of a timer to measure the task's execution time
 					#endif
 					
 					task_ptr(os_run);													// Task execution
 
 					if(task_table[i].task_ptr == task_ptr) {							// If the task is still present in the slot and has not been changed to other one
-						now_ms = hal_time_ms();
+						now_ms = hal_time_ms();											// Determine the time after the task has been completed
 						uint32_t delta = now_ms - task_table[i].next_run_ms;
-						uint32_t skips = delta / task_table[i].period;
-						task_table[i].next_run_ms += (skips + 1) * task_table[i].period;
+						uint32_t skips = delta / task_table[i].period;					// How many execution times were skipped due to delay
+						task_table[i].next_run_ms += (skips+1) * task_table[i].period;	// Calculate the next execution time
 					}
 
 					#if DIAG_USE
-						diag_update(task_ptr, execution_timer.get(), period);
+						diag_update(task_ptr, execution_timer.get(), period);			// Calculate the diagnostics
 					#endif
 				}
 			}
 		}
 
-		if(exit_request) {
+		if(exit_request) {																// In case the system is expected to be shut down
 			LOGW("Exit request");
-			for(int i=0; i<TASK_MAXCOUNT; i++) {
+			for(int i=0; i<TASK_MAXCOUNT; i++) {										// Loop for each task
 				if(task_table[i].task_ptr) {
-					task_remove(task_table[i].task_ptr);
+					task_remove(task_table[i].task_ptr);								// Remove all the tasks
 				}
 			}
 
