@@ -2,6 +2,7 @@
 #include <cmath>
 #include <string.h>
 #include <type_traits>
+#include <inttypes.h>
 #include "hal.h"
 #include "console.h"
 #include "../_config/_commands.h"
@@ -549,11 +550,11 @@ void print_ok(void) {
 void print_hexstr(const uint8_t array[], size_t len, bool new_line, char separator) {
 	if(len) {
 		while(--len) {
-			printf("%02X", *array++);
+			printf("%02" PRIX8, *array++);
 			if(separator) printf("%c", separator);
 		}
 
-		printf("%02X", *array++);
+		printf("%02" PRIX8, *array++);
 	}
 
 	if(new_line) printf("\n");
@@ -565,17 +566,17 @@ void print_hexstr(const uint8_t array[], size_t len, bool new_line, char separat
 
 #if USE_CMD_ALL
 	void all_commands_cmd(int argc, char * argv[]) {
-		printf(TEXT_WHITE_BRIGHT "Num\tPointer\t\tName\n" FORMAT_RESET);
+		printf(TEXT_WHITE_BRIGHT " No Name\n" FORMAT_RESET);
 		
-		for(uint16_t i=0; i<(sizeof(command_list)/sizeof(command_struct)); i++) {
-			printf("%u\t%08lX\t%s\n", i, uint32_t(command_list[i].ptr), command_list[i].name);
+		for(int i=0; i<(sizeof(command_list)/sizeof(command_struct)); i++) {
+			printf("%3d %s\n", i, command_list[i].name);
 		}
 
 		#if CONSOLE_USE_AUTH
 			if(authenticated) {
 				printf("Commands available after authentication:\n");
-				for(uint16_t i=0; i<(sizeof(command_auth_list)/sizeof(command_struct)); i++) {
-					printf("%u\t%08lX\t%s\n", i, uint32_t(command_auth_list[i].ptr), command_auth_list[i].name);
+				for(int i=0; i<(sizeof(command_auth_list)/sizeof(command_struct)); i++) {
+					printf("%3d %s\n", i, command_auth_list[i].name);
 				}
 			}
 		#endif

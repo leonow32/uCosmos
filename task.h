@@ -5,6 +5,7 @@
 #include "../_config/uCosmos_config.h"
 #include "hal.h"
 #include <cstdio>
+#include <inttypes.h>
 
 // Task execution mode
 enum run_mode_t {
@@ -77,7 +78,7 @@ class ExecutionTimer {
 			uint64_t time_elapsed = get();
 			uint64_t milliseconds = time_elapsed / 1000;
 			uint16_t microseconds = time_elapsed % 1000;
-			printf("%s%s%llu.%03u ms\n", text ? text : "", text ? ": " : "", milliseconds, microseconds);
+			printf("%s%s%" PRIu64 ".%03" PRIu16 " ms\n", text ? text : "", text ? ": " : "", milliseconds, microseconds);
 		}
 };
 

@@ -908,6 +908,7 @@ The project has been under continuous development since 2011.
 * Changed the scheduler's design concept from a tick-counter-based approach to an absolute-time-based approach, operating as a tickless scheduler. As a result, the task execution period is now represented by a 32-bit variable instead of a 16-bit one. Furthermore, the task period can range from 1 ms to 24 days and can be set with a resolution of up to 1 ms.
 * Added `hal.cpp` and `hal.h` files, to which all hardware dependent functions and definitions have been moved, ensuring that all other files remain hardware independent.
 * Added example of `_config.h` file to `template` folder.
+* Changed print specifiers for variables with a specific bit length to `PRI...`.
 
 ## 5.5.0 - 2026.12.01
 * Added a second list of commands, which are available after prior authentication.

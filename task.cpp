@@ -2,6 +2,7 @@
 #include "hal.h"
 #include "task.h"
 #include "uCosmos.h"
+#include <inttypes.h>
 // #include <string.h>
 
 const char * task_name = nullptr;
@@ -75,9 +76,9 @@ void task_monitor_cmd(int argc, char * argv[]) {
 	
 	for(int i=0; i<TASK_MAXCOUNT; i++) {
 		if(task_table[i].task_ptr) {
-			printf("%3u %08lX %11lu %s\n", 
+			printf("%3d %p %11" PRIu32 " %s\n", 
 				i, 
-				uint32_t(task_table[i].task_ptr), 
+				(void*)(task_table[i].task_ptr), 
 				task_table[i].period, 
 				task_get_name(task_table[i].task_ptr)
 			);
@@ -111,7 +112,7 @@ void task_monitor_cmd(int argc, char * argv[]) {
 				double   percent = period_us ? double(total) * 100.0 / double(period_us) : 0;
 				percent_total   += percent;
 
-				printf("%3u %10lu %10lu %17llu.%03u %17llu.%03u %17llu.%03u %10.6f  %s\n", 
+				printf("%3d %10" PRIu32 " %10" PRIu32 " %17" PRIu64 ".%03" PRIu16 " %17" PRIu64 ".%03" PRIu16 " %17" PRIu64 ".%03" PRIu16 " %10.6f  %s\n", 
 					i, 
 					count,
 					over,
@@ -131,7 +132,7 @@ void task_monitor_cmd(int argc, char * argv[]) {
 		period_us = period_us / 60;
 		uint8_t hours = period_us % 24;
 		period_us = period_us / 24;
-		printf("Measurement time: %llu days %02u:%02u:%02u\n", period_us, hours, minutes, seconds);
+		printf("Measurement time: %" PRIu64 " days %02" PRIu8 ":%02" PRIu8 ":%02" PRIu8 "\n", period_us, hours, minutes, seconds);
 		printf("Total CPU usage:  %.6f %%\n", percent_total);
 	#endif
 }
@@ -160,8 +161,8 @@ static os_t debug_print(os_t res, const char * function_name, void (*task_ptr)(r
 	const char * text = debug_res(res);
 
 	switch(res) {
-		case os_ok: 						LOGI("%s(%s, %lu): %s", function_name, name, period_ms, text);		break;
-		default:							LOGE("%s(%s, %lu): %s", function_name, name, period_ms, text);	 	break;
+		case os_ok: LOGI("%s(%s, %" PRIu32 "): %s", function_name, name, period_ms, text);	break;
+		default:	LOGE("%s(%s, %" PRIu32 "): %s", function_name, name, period_ms, text);	break;
 	}
 
 	return res;

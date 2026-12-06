@@ -13,7 +13,7 @@ void uCosmos_init(void) {
 		printf("    / ____/\\____/\\____//____/_/  /_/\\____//____/   \n");
 		printf(TEXT_CYAN "----" TEXT_YELLOW "\\/" TEXT_CYAN);
 		for(uint8_t i=0; i<48; i++) printf("-");
-		printf("\n" TEXT_CYAN_BRIGHT "System version: " TEXT_CYAN "%u.%u.%u" FORMAT_RESET "\n\n", UCOSMOS_VERSION_MAJOR, UCOSMOS_VERSION_MINOR, UCOSMOS_VERSION_PATCH);
+		printf("\n" TEXT_CYAN_BRIGHT "System version: " TEXT_CYAN "%d.%d.%d" FORMAT_RESET "\n\n", UCOSMOS_VERSION_MAJOR, UCOSMOS_VERSION_MINOR, UCOSMOS_VERSION_PATCH);
 	#endif
 	
 	task_init();

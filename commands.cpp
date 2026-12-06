@@ -2,6 +2,7 @@
 
 #include <string.h>
 #include <limits>
+#include <inttypes.h>
 #include "commands.h"
 #include "console.h"
 #include "hal.h"
@@ -92,7 +93,7 @@ void exit_cmd(int argc, char * argv[]) {
 		tm time_struct;
 		localtime_r(&time_now, &time_struct);
 		
-		printf("%04u-%02u-%02u %02u:%02u:%02u\n",
+		printf("%04d-%02d-%02d %02d:%02d:%02d\n",
 			time_struct.tm_year + 1900,
 			time_struct.tm_mon + 1,
 			time_struct.tm_mday,
@@ -181,14 +182,14 @@ void exit_cmd(int argc, char * argv[]) {
 #if USE_CMD_PARSE_DEMO
 
 void args_cmd(int argc, char * argv[]) {
-	printf("argc = %u\n", argc);
-	printf(TEXT_WHITE_BRIGHT "No\tPtr\t\tLen\tVal" FORMAT_RESET "\n");
+	printf("argc = %d\n", argc);
+	printf(TEXT_WHITE_BRIGHT " No  Pointer Length Value" FORMAT_RESET "\n");
 	
-	for(uint8_t i=0; i<CONSOLE_MAX_ARGC; i++) {
-		printf("%u\t%08lX\t%u\t\"%s\"\n", 
+	for(int i=0; i<CONSOLE_MAX_ARGC; i++) {
+		printf("%3d %p %6zu \"%s\"\n", 
 			i, 
-			uint32_t(argv[i]), 
-			argv[i] ? strlen(argv[i]) : 0, 
+			(void*)(argv[i]), 
+			argv[i] ? strlen(argv[i]) : size_t(0),
 			argv[i] ? argv[i] : "nullptr"
 		);
 	}
@@ -213,36 +214,36 @@ void echo_cmd(int argc, char * argv[]) {
 		var_type value;                                                                   \
 		if(parse_function(argv[1], &value, max)) return;                                  \
 		                                                                                  \
-		printf("Result: " print_format "\n", value);                                      \
+		printf("Result: %" print_format "\n", value);                                     \
 	}
 
-GENERATE_UINT_CMD(dec8_cmd,  "dec", uint8_t,  "%u",   parse_dec)
-GENERATE_UINT_CMD(dec16_cmd, "dec", uint16_t, "%u",   parse_dec)
-GENERATE_UINT_CMD(dec32_cmd, "dec", uint32_t, "%lu",  parse_dec)
-GENERATE_UINT_CMD(dec64_cmd, "dec", uint64_t, "%llu", parse_dec)
+GENERATE_UINT_CMD(dec8_cmd,  "dec", uint8_t,  PRIu8,  parse_dec)
+GENERATE_UINT_CMD(dec16_cmd, "dec", uint16_t, PRIu16, parse_dec)
+GENERATE_UINT_CMD(dec32_cmd, "dec", uint32_t, PRIu32, parse_dec)
+GENERATE_UINT_CMD(dec64_cmd, "dec", uint64_t, PRIu64, parse_dec)
 
-GENERATE_UINT_CMD(hex8_cmd,  "hex", uint8_t,  "%u",   parse_hex)
-GENERATE_UINT_CMD(hex16_cmd, "hex", uint16_t, "%u",   parse_hex)
-GENERATE_UINT_CMD(hex32_cmd, "hex", uint32_t, "%lu",  parse_hex)
-GENERATE_UINT_CMD(hex64_cmd, "hex", uint64_t, "%llu", parse_hex)
+GENERATE_UINT_CMD(hex8_cmd,  "hex", uint8_t,  PRIu8,  parse_hex)
+GENERATE_UINT_CMD(hex16_cmd, "hex", uint16_t, PRIu16, parse_hex)
+GENERATE_UINT_CMD(hex32_cmd, "hex", uint32_t, PRIu32, parse_hex)
+GENERATE_UINT_CMD(hex64_cmd, "hex", uint64_t, PRIu64, parse_hex)
 
-GENERATE_UINT_CMD(bin8_cmd,  "bin", uint8_t,  "%u",   parse_bin)
-GENERATE_UINT_CMD(bin16_cmd, "bin", uint16_t, "%u",   parse_bin)
-GENERATE_UINT_CMD(bin32_cmd, "bin", uint32_t, "%lu",  parse_bin)
-GENERATE_UINT_CMD(bin64_cmd, "bin", uint64_t, "%llu", parse_bin)
+GENERATE_UINT_CMD(bin8_cmd,  "bin", uint8_t,  PRIu8,  parse_bin)
+GENERATE_UINT_CMD(bin16_cmd, "bin", uint16_t, PRIu16, parse_bin)
+GENERATE_UINT_CMD(bin32_cmd, "bin", uint32_t, PRIu32, parse_bin)
+GENERATE_UINT_CMD(bin64_cmd, "bin", uint64_t, PRIu64, parse_bin)
 
 #define GENERATE_INT_CMD(command_name, var_type, print_format) \
 	void command_name(int argc, char * argv[]) {               \
 		CMD_HELP("value:dec");                                 \
 		var_type value;                                        \
 		if(parse_int(argv[1], &value)) return;                 \
-		printf(print_format "\n", value);                      \
+		printf("Result: %" print_format "\n", value);          \
 	}                                                          \
 
-GENERATE_INT_CMD(int8_cmd,  int8_t,  "%d");
-GENERATE_INT_CMD(int16_cmd, int16_t, "%d");
-GENERATE_INT_CMD(int32_cmd, int32_t, "%ld");
-GENERATE_INT_CMD(int64_cmd, int64_t, "%lld");
+GENERATE_INT_CMD(int8_cmd,  int8_t,  PRId8);
+GENERATE_INT_CMD(int16_cmd, int16_t, PRId16);
+GENERATE_INT_CMD(int32_cmd, int32_t, PRId32);
+GENERATE_INT_CMD(int64_cmd, int64_t, PRId64);
 
 #define GENERATE_FLOAT_CMD(command_name, var_type) \
 	void command_name(int argc, char * argv[]) {   \
@@ -270,7 +271,7 @@ void ascstr_cmd(int argc, char * argv[]) {
 	char buffer[16] = {0};
 	size_t length;
 	if(parse_ascii_string(argv[1], buffer, &length, sizeof(buffer), 0)) return;
-	printf("length: %u\n", length);
+	printf("length: %zu\n", length);
 	printf("ASC: %s\n", buffer);
 	printf("HEX: ");
 	print_hexstr((const uint8_t*)buffer, length, true, ' ');
@@ -282,7 +283,7 @@ void hexstr_cmd(int argc, char * argv[]) {
 	uint8_t buffer[16];
 	size_t length;
 	if(parse_hex_string(argv[1], buffer, &length, sizeof(buffer))) return;
-	printf("length: %u\n", length);
+	printf("length: %zu\n", length);
 	printf("HEX: ");
 	print_hexstr(buffer, length, true, ' ');
 }
@@ -296,7 +297,7 @@ void timestr_cmd(int argc, char * argv[]) {
 	tm time_struct;
 	localtime_r(&time_seconds, &time_struct);
 	
-	printf("%04u-%02u-%02u %02u:%02u:%02u\n",
+	printf("%04d-%02d-%02d %02d:%02d:%02d\n",
 		time_struct.tm_year + 1900,
 		time_struct.tm_mon + 1,
 		time_struct.tm_mday,
@@ -309,24 +310,25 @@ void timestr_cmd(int argc, char * argv[]) {
 void wrong1_cmd(int argc, char * argv[]) {
 	uint8_t value = 123;
 	if(parse_uint("10", &value)) return;
-	printf("val: %u\n", value);
+	printf("val: %" PRIu8 "\n", value);
 }
 
 void wrong2_cmd(int argc, char * argv[]) {
 	uint8_t * value = nullptr;
 	if(parse_uint("10", value)) return;
+	printf("val: %" PRIu8 "\n", *value);
 }
 
 void wrong3_cmd(int argc, char * argv[]) {
 	uint8_t value = 123;
 	if(parse_uint("", &value)) return;
-	printf("val: %u\n", value);
+	printf("val: %" PRIu8 "\n", value);
 }
 
 void wrong4_cmd(int argc, char * argv[]) {
 	uint8_t value = 123;
 	if(parse_uint(nullptr, &value)) return;
-	printf("val: %u\n", value);
+	printf("val: %" PRIu8 "\n", value);
 }
 
 #endif
@@ -366,6 +368,9 @@ void colors_cmd(int argc, char * argv[]) {
 
 #if USE_CMD_AUTH
 void auth_cmd(int argc, char * argv[]) {
+	// -------------------------------------------------------------------------------------------------
+	// IMPORTANT!!! THIS IS DEMO ONLY. THIS FUNCTION MUST NOT BE USED IN FINAL VERSION OF YOUR SOFTWARE!
+	// -------------------------------------------------------------------------------------------------
 	CMD_HELP("0=disabled, 1=enabled");
 
 	uint8_t value = 0;
