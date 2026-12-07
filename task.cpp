@@ -173,7 +173,7 @@ static os_t debug_print(os_t res, const char * function_name, void (*task_ptr)(r
 // ========================================
 
 // The function finds the first available slot and returns its number via a pointer. If no slots are available, it returns os_no_free_slot.
-static os_t task_find_free_slot(uint8_t * slot_number) {
+static os_t task_find_free_slot(int * slot_number) {
 	for(int i=0; i<TASK_MAXCOUNT; i++) {
 		if(task_table[i].task_ptr == nullptr) {
 			*slot_number = i;
@@ -198,7 +198,7 @@ static bool task_check_running(void (*task_ptr)(run_mode_t)) {
 // Look for a slot that contains a function with the specified `task_ptr` value.
 // - task_ptr - task pointer to be found
 // - slot_number - a pointer to a variable in which the result will be returned, or nullptr if not used
-static os_t task_find(void (*task_ptr)(run_mode_t), uint8_t * slot_number = nullptr) {
+static os_t task_find(void (*task_ptr)(run_mode_t), int * slot_number = nullptr) {
 	if(task_ptr == nullptr)					return os_nullptr;
 	
 	for(int i=0; i<TASK_MAXCOUNT; i++) {
@@ -300,7 +300,7 @@ void task_scheduler(void) {
 
 // Adding a task to the task array and invoking its constructor
 os_t task_add(void (*task_ptr)(run_mode_t), uint32_t period_ms) {
-	uint8_t slot_number;
+	int slot_number;
 	if(task_ptr == nullptr)										return debug_print(os_nullptr, __func__, task_ptr, period_ms);
 	if(period_ms == 0)											return debug_print(os_period_under_range, __func__, task_ptr, period_ms);
 	if(period_ms > INT32_MAX)									return debug_print(os_period_over_range, __func__, task_ptr, period_ms);
@@ -321,7 +321,7 @@ os_t task_add(void (*task_ptr)(run_mode_t), uint32_t period_ms) {
 
 // Execute task destructor and then remove it from the array
 os_t task_remove(void (*task_ptr)(run_mode_t)) {
-	uint8_t slot_number;
+	int slot_number;
 	if(task_ptr == nullptr)										return debug_print(os_nullptr, __func__, task_ptr, 0);
 	if(task_find(task_ptr, &slot_number)) 						return debug_print(os_not_found, __func__, task_ptr, 0);
 	
@@ -336,7 +336,7 @@ os_t task_remove(void (*task_ptr)(run_mode_t)) {
 
 // Change the period of task execution
 os_t task_period_change(void (*task_ptr)(run_mode_t), uint32_t period_ms) {
-	uint8_t slot_number;
+	int slot_number;
 	if(task_ptr == nullptr)										return debug_print(os_nullptr, __func__, task_ptr, period_ms);
 	if(period_ms == 0)											return debug_print(os_period_under_range, __func__, task_ptr, period_ms);
 	if(period_ms > INT32_MAX)									return debug_print(os_period_over_range, __func__, task_ptr, period_ms);
