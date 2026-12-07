@@ -1,3 +1,6 @@
+// THIS IS A TEMPLATE FILE
+// Read the readme.md file. This file should be modified to suit your needs.
+
 #ifndef UCOSMOS_TEMPLATE_H_
 #define UCOSMOS_TEMPLATE_H_
 

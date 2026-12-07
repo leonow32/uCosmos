@@ -1,3 +1,6 @@
+// THIS IS A TEMPLATE FILE
+// Read the readme.md file. This file should be modified to suit your needs.
+
 #ifndef INTERPRETER_COMMANDS_H_
 #define INTERPRETER_COMMANDS_H_
 

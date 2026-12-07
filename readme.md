@@ -5,7 +5,7 @@ What is uCosmos?
 * **OS** - Operating System
 * **MOS** - Metal Oxide Semiconductor (yeah, that's dumb...)
 
-This is a simple, single-threaded, single-core, tickless lightweight cooperative scheduler and command-line interpreter designed for microcontrollers. It currently supports microcontrollers such as the Espressif ESP32, as well as the Raspberry Pi RP2040, RP2350, and RP2354; however, adding support for other devices is very straightforward. All that is required is:
+This is a simple, single-threaded, single-core, **tickless** lightweight cooperative scheduler and command-line interpreter designed for microcontrollers. It currently supports microcontrollers such as the Espressif ESP32, as well as the Raspberry Pi RP2040, RP2350, and RP2354; however, adding support for other devices is very straightforward. All that is required is:
 
 - an absolute time clock to ensure all tasks are executed according to the schedule,
 - a single timer to wake the processor from its sleep state between task executions,
@@ -193,9 +193,11 @@ your_project
     │   uCosmos.h
     │
     └── template
+            _commands.h            - Copy this file to `_config` folder
+            _commands_auth.h       - Copy this file to `_config` folder if needed
+            _config.h              - Copy this file to `_config` folder
             uCosmos_config.h       - Copy this file to `_config` folder
             uCosmos_template.h
-            _commands.h            - Copy this file to `_config` folder
 ```
 
 ## Cloning the repository
@@ -660,7 +662,7 @@ Example:
 ```c++
 uint32_t value;
 if(parse_dec(argv[1], &value, 1234)) return;
-printf("Result: %lu", value);         
+printf("Result: %" PRIu32, value);         
 ```
 
 ### Signed integer
@@ -680,7 +682,7 @@ Example:
 ```c++
 int16_t value;
 if(parse_int(argv[1], &value)) return;
-printf("%d", value);
+printf("Result: %" PRId16, value);
 ```
 
 ### Floating point
@@ -698,7 +700,7 @@ Example:
 ```c++
 float value;
 if(parse_float(argv[1], &value)) return;
-printf("%f", value);
+printf("Result: %f", value);
 ```
 
 ### ASCII character
@@ -714,7 +716,7 @@ Example:
 ```c++
 char character;
 if(parse_ascii_char(argv[1], &character)) return;
-printf("%c", character);
+printf("Result: %c", character);
 ```
 
 ### ASCII string
@@ -731,8 +733,8 @@ Example:
 char buffer[16];
 size_t length;
 if(parse_ascii_string(argv[1], buffer, &length, sizeof(buffer), 0)) return;
-printf("length: %u\n", length);
-printf("buffer: %s\n", buffer);
+printf("length: %zu\n", length);
+printf("buffer: %s\n",  buffer);
 ```
 
 ### HEX string
@@ -749,7 +751,7 @@ Example:
 uint8_t buffer[16];
 size_t length;
 if(parse_hex_string(argv[1], buffer, &length, sizeof(buffer))) return;
-printf("length: %u\n", length);
+printf("length: %zu\n", length);
 printf("HEX: ");
 print_hexstr(buffer, length, true, ' ');
 ```
@@ -771,7 +773,7 @@ if(parse_time(argv[1], &time_seconds)) return;
 tm time_struct;
 localtime_r(&time_seconds, &time_struct);
 
-printf("%04u-%02u-%02u %02u:%02u:%02u\n",
+printf("%04d-%02d-%02d %02d:%02d:%02d\n",
     time_struct.tm_year + 1900,
     time_struct.tm_mon + 1,
     time_struct.tm_mday,
@@ -825,7 +827,7 @@ ExecutionTimer timer1 = ExecutionTimer();
 // do something
 timer1.end();
 uint64_t result = timer1.get();
-printf("Execution timer: %llu ms\n", result / 1000);
+printf("Execution timer: %" PRIu64 " ms\n", result / 1000);
 
 ExecutionTimer timer2 = ExecutionTimer();
 // do something
@@ -874,11 +876,11 @@ uint8_t  u8    = 255;
 uint16_t u16   = 65535;
 uint32_t u32   = 4294967295UL;
 
-LOGI("character = %c", character);
-LOGI("integer = %d", integer);
-LOGI("u8 = %u", u8);
-LOGI("u16 = %u", u16);
-LOGI("u32 = %lu", u32);
+LOGI("character = %c",       character);
+LOGI("integer   = %d",       integer);
+LOGI("u8        = %" PRIu8,  u8);
+LOGI("u16       = %" PRIu16, u16);
+LOGI("u32       = %" PRIu32, u32);
 ```
 
 ## Formatting and colors

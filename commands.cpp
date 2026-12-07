@@ -304,6 +304,11 @@ void auth_cmd(int argc, char * argv[]) {
 	// -------------------------------------------------------------------------------------------------
 	// IMPORTANT!!! THIS IS DEMO ONLY. THIS FUNCTION MUST NOT BE USED IN FINAL VERSION OF YOUR SOFTWARE!
 	// -------------------------------------------------------------------------------------------------
+
+	#if CONSOLE_USE_AUTH == false
+		#error "CONSOLE_USE_AUTH must be true to use this funkction"
+	#endif
+
 	CMD_HELP("0=disabled, 1=enabled");
 
 	uint8_t value = 0;

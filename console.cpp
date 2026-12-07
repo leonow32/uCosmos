@@ -242,6 +242,7 @@ template<typename T> parse_res parse_uint(const char * arg, T * output, uint8_t 
 	if(base < 2 || base > 16)	return debug(parse_wrong_base, arg);
 
 	const char * arg_copy = arg;
+	bool any_digit_found = false;
 	*output = 0;
 
 	while(*arg) {
@@ -256,9 +257,10 @@ template<typename T> parse_res parse_uint(const char * arg, T * output, uint8_t 
 		if(*output > max / base) 								return debug(parse_over_range, arg_copy);
 		if(*output == max / base && char_value > max % base)	return debug(parse_over_range, arg_copy);
 		*output = *output * base + char_value;
+		any_digit_found = true;
 	}
 
-	return parse_ok;
+	return any_digit_found ? parse_ok : debug(parse_error, arg_copy);
 }
 
 template parse_res parse_uint<uint8_t>(const char *, uint8_t *, uint8_t, uint8_t);
@@ -288,6 +290,7 @@ template<typename T> parse_res parse_int(const char * arg, T * output) {
 	if(output == nullptr)	return debug(parse_nullptr, arg);
 
 	const char * arg_copy = arg;
+	bool any_digit_found = false;
 	bool negative = false;
 	
 	if(*arg == '-') {
@@ -319,9 +322,11 @@ template<typename T> parse_res parse_int(const char * arg, T * output) {
 			if(*output > (std::numeric_limits<T>::max() - char_value) / 10) return debug(parse_over_range, arg_copy);
 			*output = *output * 10 + char_value;
 		}
+
+		any_digit_found = true;
 	} 
 
-	return parse_ok;
+	return any_digit_found ? parse_ok : debug(parse_error, arg_copy);
 }
 
 template parse_res parse_int<int8_t>(const char *, int8_t *);
