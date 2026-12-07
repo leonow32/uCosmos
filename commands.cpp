@@ -186,9 +186,9 @@ void args_cmd(int argc, char * argv[]) {
 	printf(TEXT_WHITE_BRIGHT " No  Pointer Length Value" FORMAT_RESET "\n");
 	
 	for(int i=0; i<CONSOLE_MAX_ARGC; i++) {
-		printf("%3d %p %6zu \"%s\"\n", 
+		printf("%3d %08" PRIXPTR " %6zu \"%s\"\n", 
 			i, 
-			(void*)(argv[i]), 
+			uintptr_t(argv[i]), 
 			argv[i] ? strlen(argv[i]) : size_t(0),
 			argv[i] ? argv[i] : "nullptr"
 		);

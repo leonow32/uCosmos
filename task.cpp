@@ -76,9 +76,9 @@ void task_monitor_cmd(int argc, char * argv[]) {
 	
 	for(int i=0; i<TASK_MAXCOUNT; i++) {
 		if(task_table[i].task_ptr) {
-			printf("%3d %p %11" PRIu32 " %s\n", 
+			printf("%3d %08" PRIXPTR " %11" PRIu32 " %s\n", 
 				i, 
-				(void*)(task_table[i].task_ptr), 
+				uintptr_t(task_table[i].task_ptr), 
 				task_table[i].period, 
 				task_get_name(task_table[i].task_ptr)
 			);
