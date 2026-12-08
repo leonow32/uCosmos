@@ -15,7 +15,10 @@
 	}
 
 	int hal_getchar(void) {
-		int chr = getchar();					// By default, `getchar` is NON-BLOCKING on the ESP32.
+		// By default, the `getchar` function on the ESP32 platform operates in non-blocking mode.
+		// If there is no input data in the buffer, `getchar` immediately returns -1.
+		// Please don't report this as a bug! This is CORRECT.
+		int chr = getchar();					
 		return chr == EOF ? -1 : char(chr);
 	}
 
