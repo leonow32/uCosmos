@@ -12,13 +12,6 @@
 
 #if USE_CMD_TIME
 	{"time",					time_print_cmd},
-#endif	
-
-#if USE_CMD_TASK_COMMANDS
-	{"add",						task_add_cmd},
-	{"rem",						task_remove_cmd},
-	{"per",						task_period_change_cmd},
-	{"exe",						task_exe_cmd},
 #endif
 
 #if USE_CMD_TASK_DEMO

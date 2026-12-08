@@ -4,6 +4,7 @@
 	#include "freertos/FreeRTOS.h"
 	#include "freertos/semphr.h"
 	#include "esp_timer.h"
+	#include "driver/uart.h"
 
 	uint64_t hal_time_us(void) {
 		return uint64_t(esp_timer_get_time());
@@ -14,9 +15,8 @@
 	}
 
 	int hal_getchar(void) {
-		int chr = getchar();
+		int chr = getchar();					// By default, `getchar` is NON-BLOCKING on the ESP32.
 		return chr == EOF ? -1 : char(chr);
-		// uart_read_bytes(..., 0)
 	}
 
 	// static volatile bool hal_wakeup = false;
@@ -37,10 +37,11 @@
 			ESP_ERROR_CHECK(hal_wakeup ? ESP_OK : ESP_ERR_NO_MEM);
 
 			esp_timer_create_args_t timer_args = {
-				.callback = scheduler_sleep_cb,
-				.arg = nullptr,
-				.dispatch_method = ESP_TIMER_TASK,
-				.name = "scheduler"
+				.callback              = scheduler_sleep_cb,
+				.arg                   = nullptr,
+				.dispatch_method       = ESP_TIMER_TASK,
+				.name                  = "scheduler",
+				.skip_unhandled_events = true,
 			};
 
 			ESP_ERROR_CHECK(esp_timer_create(&timer_args, &hal_timer));
