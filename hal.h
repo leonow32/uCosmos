@@ -61,6 +61,8 @@
 	#define LOGW(text, ...) printf(TEXT_YELLOW "W (%" PRIu64 ") %s: " text FORMAT_RESET "\n", time_us_64() / 1000, __FILE_NAME__, ##__VA_ARGS__)
 	#define LOGI(text, ...) printf(TEXT_GREEN  "I (%" PRIu64 ") %s: " text FORMAT_RESET "\n", time_us_64() / 1000, __FILE_NAME__, ##__VA_ARGS__)
 	#define LOGD(text, ...) printf(TEXT_WHITE  "D (%" PRIu64 ") %s: " text FORMAT_RESET "\n", time_us_64() / 1000, __FILE_NAME__, ##__VA_ARGS__)
+#else
+	#error "Platform not supported"
 #endif
 
 uint64_t hal_time_us(void);
