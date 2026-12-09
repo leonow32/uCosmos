@@ -10,7 +10,6 @@
 
 	// Task manager config
 	#define TASK_MAXCOUNT					10				// Maximum number of tasks running simultaneously
-	#define SHOW_SPLASH_SCREEN_AT_START		true			// Should the system logo be displayed at startup?
 	
 	// Console config
 	#define CONSOLE_USE						true			// Should a command-line task be launched automatically upon system startup
@@ -35,6 +34,9 @@
 	#define DIAG_USE						true			// Include diagnostic functions to track the time spent by all the executed tasks
 	#define DIAG_COUNT						20				// Maximum number of tasks to be tracked
 	#define DIAG_SORT_BEFORE_PRINT			true			// Display tasks in order from most time-consuming
+
+	// Other
+	#define UCOSMOS_SPLASH_SCREEN			1				// 0: no splash screen, 1: basic ASCII, 2: UNICODE
 
 	#define OS_CONFIG_DONE
 #endif
