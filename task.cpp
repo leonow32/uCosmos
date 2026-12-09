@@ -3,7 +3,6 @@
 #include "task.h"
 #include "uCosmos.h"
 #include <inttypes.h>
-// #include <string.h>
 
 const char * task_name = nullptr;
 bool exit_request = false;

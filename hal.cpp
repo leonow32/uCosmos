@@ -22,13 +22,10 @@
 		return chr == EOF ? -1 : char(chr);
 	}
 
-	// static volatile bool hal_wakeup = false;
-	// static esp_timer_handle_t hal_timer = nullptr;
 	static SemaphoreHandle_t  hal_wakeup = nullptr;
 	static esp_timer_handle_t hal_timer  = nullptr;
 
 	static void scheduler_sleep_cb(void * arg) {
-		// hal_wakeup = true;
 		xSemaphoreGive(hal_wakeup);
 	}
 
@@ -50,14 +47,6 @@
 			ESP_ERROR_CHECK(esp_timer_create(&timer_args, &hal_timer));
 		}
 		
-		// esp_timer_stop(hal_timer);
-		// hal_wakeup = false;
-		// ESP_ERROR_CHECK(esp_timer_start_once(hal_timer, uint64_t(time_ms) * 1000));
-
-		// while(true) {
-		// 	if(hal_wakeup) break;
-		// 	asm volatile("waiti 0");
-		// }
 		ESP_ERROR_CHECK(esp_timer_start_once(hal_timer, uint64_t(time_ms) * 1000));
 		xSemaphoreTake(hal_wakeup, portMAX_DELAY);									// Block, so that other FreeRTOS tasks (including idle) can run
 	}
@@ -75,32 +64,14 @@
 	}
 
 	int hal_getchar(void) {
-		int chr = getchar_timeout_us(0);											// Read a character from console input
+		int chr = getchar_timeout_us(0);
 		return chr == PICO_ERROR_TIMEOUT ? -1 : chr;
 	}
 
-	// static volatile bool hal_wakeup = false;
-
-	// static int64_t scheduler_sleep_cb(alarm_id_t id, void * user_data) {
-	// 	hal_wakeup = true;
-	// 	return 0;
-	// }
-
 	void hal_sleep(uint32_t time_ms) {
-		if(time_ms == 0) 	return;
-
-		// hal_wakeup = false;
-		// alarm_id_t alarm_id = add_alarm_in_ms(time_ms, scheduler_sleep_cb, nullptr, true);
-
-		// while(true) {
-		// 	if(hal_wakeup) break;
-		// 	__wfi();
-		// }
-
-		// cancel_alarm(alarm_id);
-
+		if(time_ms == 0) return;
 		absolute_time_t deadline = make_timeout_time_ms(time_ms);
-		while(!best_effort_wfe_or_timeout(deadline)) {}								// Sleep with WFE until the deadline is reached
+		while(!best_effort_wfe_or_timeout(deadline));								// Sleep with WFE until the deadline is reached
 	}
 
 #else
