@@ -1,38 +1,13 @@
 #include "../_config/_config.h"
-#include "log.h"
+#include "hal.h"
 #include "task.h"
 #include "uCosmos.h"
+#include <inttypes.h>
 #include <string.h>
 
-#if ESP_PLATFORM
-	#include "esp_timer.h"
-	#include "freertos/task.h"
-	static esp_timer_handle_t timer_handle;
-	static portMUX_TYPE mutex = portMUX_INITIALIZER_UNLOCKED;
-	#define IRQ_DISABLE() portENTER_CRITICAL(&mutex);
-	#define IRQ_ENABLE()  portEXIT_CRITICAL(&mutex);
-#elif PICO_RP2040 || PICO_RP2350
-	#include "pico/stdlib.h"
-	#include "hardware/sync.h"
-	static struct repeating_timer timer = {};
-	#define IRQ_DISABLE() uint32_t irq_status = save_and_disable_interrupts();
-	#define IRQ_ENABLE()  restore_interrupts_from_disabled(irq_status);
-#endif
-
-uint64_t get_time_us(void) {
-	#if ESP_PLATFORM
-		return uint64_t(esp_timer_get_time());
-	#elif PICO_RP2040 || PICO_RP2350
-		return time_us_64();
-	#else
-		#warning "Platform not supported"
-		return 0;
-	#endif
-}
-
 const char * task_name = nullptr;
-volatile bool exit_request = false;
-volatile task_control_t task_table[TASK_MAXCOUNT];
+bool exit_request = false;
+task_control_t task_table[TASK_MAXCOUNT] = {};
 
 // ========================================
 // Task diagnostics
@@ -48,7 +23,7 @@ struct diag_t {
 };
 
 static diag_t   diag_table[DIAG_COUNT] = {};
-static uint64_t diag_begin = 0;
+static uint64_t diag_begin_us = 0;
 
 static void diag_add(void (*task_ptr)(run_mode_t)) {
 	for(int i=0; i<DIAG_COUNT; i++) {
@@ -65,18 +40,18 @@ static void diag_add(void (*task_ptr)(run_mode_t)) {
 	LOGE("%s(%s) - no free space", __func__, task_get_name(task_ptr));
 }
 
-static void diag_update(void (*task_ptr)(run_mode_t), uint64_t time, uint16_t period) {
-	uint64_t period_us = uint64_t(period) * uint64_t(TICK_PERIOD_MS) * 1000;
+static void diag_update(void (*task_ptr)(run_mode_t), uint64_t time_us, uint32_t period_ms) {
+	uint64_t period_us = uint64_t(period_ms) * 1000;
 
 	for(int i=0; i<DIAG_COUNT; i++) {
 		if(diag_table[i].task_ptr == task_ptr) {
-			if(diag_table[i].run_count == UINT32_MAX)			return;
-			if(diag_table[i].overrun_count == UINT32_MAX)		return;
-			if(diag_table[i].time_total > (UINT64_MAX - time))	return;
-			if(time > diag_table[i].time_max) 					diag_table[i].time_max = time;
-			if(time > period_us) 								diag_table[i].overrun_count++;
+			if(diag_table[i].run_count == UINT32_MAX)				return;
+			if(diag_table[i].overrun_count == UINT32_MAX)			return;
+			if(diag_table[i].time_total > (UINT64_MAX - time_us))	return;
+			if(time_us > diag_table[i].time_max) 					diag_table[i].time_max = time_us;
+			if(time_us > period_us) 								diag_table[i].overrun_count++;
 			diag_table[i].run_count++;
-			diag_table[i].time_total += time;
+			diag_table[i].time_total += time_us;
 			return;
 		}
 	}
@@ -89,7 +64,7 @@ void diag_clear_cmd(int argc, char * argv[]) {
 		diag_table[i].time_max      = 0;
 		diag_table[i].time_total    = 0;
 	}
-	diag_begin = get_time_us();
+	diag_begin_us = hal_time_us();
 	print_ok();
 }
 
@@ -101,19 +76,17 @@ void task_monitor_cmd(int argc, char * argv[]) {
 	
 	for(int i=0; i<TASK_MAXCOUNT; i++) {
 		if(task_table[i].task_ptr) {
-			printf("%3u %08lX %11lu %s\n", 
+			printf("%3d %08" PRIXPTR " %11" PRIu32 " %s\n", 
 				i, 
-				uint32_t(task_table[i].task_ptr), 
-				uint32_t(task_table[i].period) * TICK_PERIOD_MS, 
+				uintptr_t(task_table[i].task_ptr), 
+				task_table[i].period, 
 				task_get_name(task_table[i].task_ptr)
 			);
 		}
 	}
 	
-	printf("TickTime: %u ms\n", TICK_PERIOD_MS);
-
 	#if DIAG_USE
-		uint64_t period = get_time_us() - diag_begin;
+		uint64_t period_us = hal_time_us() - diag_begin_us;
 		double   percent_total = 0.0;
 
 		#if DIAG_SORT_BEFORE_PRINT
@@ -136,10 +109,10 @@ void task_monitor_cmd(int argc, char * argv[]) {
 				uint64_t total   = diag_table[i].time_total;
 				uint64_t max     = diag_table[i].time_max;
 				uint64_t avg     = count ? total / count : 0;
-				double   percent = period ? double(total) * 100.0 / double(period) : 0;
+				double   percent = period_us ? double(total) * 100.0 / double(period_us) : 0;
 				percent_total   += percent;
 
-				printf("%3u %10lu %10lu %17llu.%03u %17llu.%03u %17llu.%03u %10.6f  %s\n", 
+				printf("%3d %10" PRIu32 " %10" PRIu32 " %17" PRIu64 ".%03" PRIu16 " %17" PRIu64 ".%03" PRIu16 " %17" PRIu64 ".%03" PRIu16 " %10.6f  %s\n", 
 					i, 
 					count,
 					over,
@@ -152,14 +125,14 @@ void task_monitor_cmd(int argc, char * argv[]) {
 			}
 		}
 
-		period = period / 1000000ul;
-		uint8_t seconds = period % 60;
-		period = period / 60;
-		uint8_t minutes = period % 60;
-		period = period / 60;
-		uint8_t hours = period % 24;
-		period = period / 24;
-		printf("Measurement time: %llu days %02u:%02u:%02u\n", period, hours, minutes, seconds);
+		period_us = period_us / 1000000ul;
+		uint8_t seconds = period_us % 60;
+		period_us = period_us / 60;
+		uint8_t minutes = period_us % 60;
+		period_us = period_us / 60;
+		uint8_t hours = period_us % 24;
+		period_us = period_us / 24;
+		printf("Measurement time: %" PRIu64 " days %02" PRIu8 ":%02" PRIu8 ":%02" PRIu8 "\n", period_us, hours, minutes, seconds);
 		printf("Total CPU usage:  %.6f %%\n", percent_total);
 	#endif
 }
@@ -176,21 +149,20 @@ static const char * debug_res(os_t result) {
 		case os_no_free_slot:				return("no free slot");
 		case os_not_found:					return("not found");
 		case os_task_already_created:		return("already created");
-		case os_task_period_under_range:	return("period under range");
-		case os_period_rounded:				return("period rounded");
+		case os_period_under_range:			return("period under range");
+		case os_period_over_range:			return("period over range");
 	}
 
 	return "?";
 }
 
-static os_t debug_print(os_t res, const char * function_name, void (*task_ptr)(run_mode_t), uint16_t period_ms) {
+static os_t debug_print(os_t res, const char * function_name, void (*task_ptr)(run_mode_t), uint32_t period_ms) {
 	const char * name = task_get_name(task_ptr);
 	const char * text = debug_res(res);
 
 	switch(res) {
-		case os_ok: 						LOGI("%s(%s, %u): %s", function_name, name, period_ms, text);		break;
-		case os_period_rounded:				LOGW("%s(%s, %u): %s", function_name, name, period_ms, text);		break;
-		default:							LOGE("%s(%s, %u): %s", function_name, name, period_ms, text);	 	break;
+		case os_ok: LOGI("%s(%s, %" PRIu32 "): %s", function_name, name, period_ms, text);	break;
+		default:	LOGE("%s(%s, %" PRIu32 "): %s", function_name, name, period_ms, text);	break;
 	}
 
 	return res;
@@ -201,7 +173,7 @@ static os_t debug_print(os_t res, const char * function_name, void (*task_ptr)(r
 // ========================================
 
 // The function finds the first available slot and returns its number via a pointer. If no slots are available, it returns os_no_free_slot.
-static os_t task_find_free_slot(uint8_t * slot_number) {
+static os_t task_find_free_slot(int * slot_number) {
 	for(int i=0; i<TASK_MAXCOUNT; i++) {
 		if(task_table[i].task_ptr == nullptr) {
 			*slot_number = i;
@@ -226,7 +198,7 @@ static bool task_check_running(void (*task_ptr)(run_mode_t)) {
 // Look for a slot that contains a function with the specified `task_ptr` value.
 // - task_ptr - task pointer to be found
 // - slot_number - a pointer to a variable in which the result will be returned, or nullptr if not used
-static os_t task_find(void (*task_ptr)(run_mode_t), uint8_t * slot_number = nullptr) {
+static os_t task_find(void (*task_ptr)(run_mode_t), int * slot_number = nullptr) {
 	if(task_ptr == nullptr)					return os_nullptr;
 	
 	for(int i=0; i<TASK_MAXCOUNT; i++) {
@@ -242,78 +214,12 @@ static os_t task_find(void (*task_ptr)(run_mode_t), uint8_t * slot_number = null
 }
 
 // ========================================
-// System tick
-// ========================================
-
-// RTC interrupt used for the system timer
-#if ESP_PLATFORM
-	void task_system_tick(void *pvParameter) {
-		IRQ_DISABLE();
-		for(int i=0; i<TASK_MAXCOUNT; i++) {							// Check all the items in task_table array
-			if(task_table[i].task_ptr != nullptr) {
-				if(task_table[i].counter == 0) {						// If the counter is zero then set the flag to mark this task to be executed in the next scheduler's loop
-					task_table[i].flag = true;
-					task_table[i].counter = task_table[i].period - 1;	// Re-entering the time to be counted down, decremented by 1 (for this reason, period_ms cannot be initialized to 0)
-				}
-				else {
-					task_table[i].counter--;							// Nothing is happening – we are counting down the time
-				}
-			}
-		}
-		IRQ_ENABLE();
-	}
-#elif PICO_RP2040 || PICO_RP2350
-	bool task_system_tick(struct repeating_timer *t) {
-		IRQ_DISABLE();
-		for(int i=0; i<TASK_MAXCOUNT; i++) {							// Check all the items in task_table array
-			if(task_table[i].task_ptr != nullptr) {
-				if(task_table[i].counter == 0) {						// If the counter is zero then set the flag to mark this task to be executed in the next scheduler's loop
-					task_table[i].flag = true;
-					task_table[i].counter = task_table[i].period - 1;	// Re-entering the time to be counted down, decremented by 1 (for this reason, period_ms cannot be initialized to 0)
-				}
-				else {
-					task_table[i].counter--;							// Nothing is happening – we are counting down the time
-				}
-			}
-		}
-		IRQ_ENABLE();
-    return true;
-}
-#endif
-
-// ========================================
 // Task management
 // ========================================
 
 void task_init(void) {
 	LOGI("init");
 	exit_request = false;
-
-	for(int slot_number=0; slot_number<TASK_MAXCOUNT; slot_number++) {
-		task_table[slot_number].task_ptr = nullptr;
-		task_table[slot_number].counter  = 0;
-		task_table[slot_number].period   = 0;
-		task_table[slot_number].flag     = false;
-	}
-
-	#if ESP_PLATFORM
-		const esp_timer_create_args_t timer_config = {
-			.callback 				= &task_system_tick,
-			.arg 					= nullptr,
-			.dispatch_method 		= ESP_TIMER_TASK,
-			.name 					= "uCosmosTick",
-			.skip_unhandled_events	= false,
-		};
-
-		ESP_ERROR_CHECK(esp_timer_create(&timer_config, &timer_handle));
-		ESP_ERROR_CHECK(esp_timer_start_periodic(timer_handle, TICK_PERIOD_MS * 1000));  // here time is in micro seconds
-	#elif PICO_RP2040 || PICO_RP2350
-		if(add_repeating_timer_ms(-TICK_PERIOD_MS, task_system_tick, nullptr, &timer) == false) {
-			LOGE("Timer init failed");
-		}
-	#else
-		#error "Platform not supported"
-	#endif
 }
 
 void task_deinit(void) {
@@ -322,124 +228,130 @@ void task_deinit(void) {
 
 void task_scheduler(void) {
 	while(1) {
-		for(int i=0; i<TASK_MAXCOUNT; i++) {
-			IRQ_DISABLE();
-			void (*task_ptr)(run_mode_t) = task_table[i].task_ptr;
-			bool flag = task_table[i].flag;
-			#if DIAG_USE
-				uint16_t period = task_table[i].period;
-			#endif
-			task_table[i].flag = false;
-			IRQ_ENABLE();
+		uint32_t now_ms = hal_time_ms();													// Save the current time to a variable so that it does not need to be read repeatedly within the loop
 
-			if(flag && task_ptr) {
-				#if DIAG_USE
-					ExecutionTimer execution_timer = ExecutionTimer();
-				#endif
-				
-				task_ptr(os_run);													// Task execution
+		for(int i=0; i<TASK_MAXCOUNT; i++) {												// Loop for each task
+			void (*task_ptr)(run_mode_t) = task_table[i].task_ptr;							// A copy of the task pointer, in case it is modified while the task is being executed
 
-				#if DIAG_USE
-					diag_update(task_ptr, execution_timer.get(), period);
-				#endif
+			if(task_ptr) {
+				if((int32_t)(now_ms - task_table[i].next_run_ms) >= 0) {					// Check whether the current time is later than or equal to the scheduled execution time.
+					uint32_t next_run_ms = task_table[i].next_run_ms;						// A copy of the scheduled time, to detect if it is modified while the task is being executed
+
+					#if DIAG_USE
+						uint32_t period = task_table[i].period;								// A copy of the period, in case it is modified while the task is being executed
+						ExecutionTimer execution_timer = ExecutionTimer();					// Create an instance of a timer to measure the task's execution time
+					#endif
+					
+					task_ptr(os_run);														// Task execution
+
+					if(task_table[i].task_ptr == task_ptr) {								// If the task is still present in the slot and has not been changed to other one
+						if(task_table[i].next_run_ms == next_run_ms) {						// If the task period has not been changed during its execution
+							now_ms = hal_time_ms();											// Determine the time after the task has been completed
+							uint32_t delta = now_ms - task_table[i].next_run_ms;
+							uint32_t skips = delta / task_table[i].period;					// How many execution times were skipped due to delay
+							task_table[i].next_run_ms += (skips+1) * task_table[i].period;	// Calculate the next execution time
+						}
+					}
+
+					#if DIAG_USE
+						diag_update(task_ptr, execution_timer.get(), period);				// Calculate the diagnostics
+					#endif
+				}
 			}
 		}
 
-		if(exit_request) {
-			LOGI("exit request");
-
-			for(int i=0; i<TASK_MAXCOUNT; i++) {
-				IRQ_DISABLE();
-				void (*task_ptr)(run_mode_t) = task_table[i].task_ptr;
-				IRQ_ENABLE();
-
-				if(task_ptr) {
-					task_remove(task_ptr);
+		if(exit_request) {																	// In case the system is expected to be shut down
+			LOGW("Exit request");
+			for(int i=0; i<TASK_MAXCOUNT; i++) {											// Loop for each task
+				if(task_table[i].task_ptr) {
+					task_remove(task_table[i].task_ptr);									// Remove all the tasks
 				}
 			}
-
-			#if ESP_PLATFORM
-				esp_timer_stop(timer_handle);
-				esp_timer_delete(timer_handle);
-			#elif PICO_RP2040 || PICO_RP2350
-				cancel_repeating_timer(&timer);
-			#else
-				#error "Platform not supported"
-			#endif
 
 			return;
 		}
 
-		#if ESP_PLATFORM
-			vTaskDelay(1);
-		#elif PICO_RP2040 || PICO_RP2350
-			tight_loop_contents();
-			__asm("  wfi");
-		#endif
+		now_ms = hal_time_ms();
+		uint32_t sleep_time_ms = UINT32_MAX;
+
+		for(int i=0; i<TASK_MAXCOUNT; i++) {												// A loop to determine how much time remains until the next task is due to start
+			if(task_table[i].task_ptr) {
+				int32_t task_delay = int32_t(task_table[i].next_run_ms - now_ms);
+
+				if(task_delay <= 0) {														// If the task is overdue
+					sleep_time_ms = 0;														// Then don't sleep
+					break;
+				}
+
+				if(uint32_t(task_delay) < sleep_time_ms) {
+					sleep_time_ms = uint32_t(task_delay);
+				}
+			}
+		}
+
+		if(sleep_time_ms == UINT32_MAX) {													// In case there are no more tasks to execute
+			LOGW("No tasks");
+			return;
+		}
+
+		hal_sleep(sleep_time_ms);
 	}
 }
 
-//Adding a task to the task array and invoking its constructor
-os_t task_add(void (*task_ptr)(run_mode_t), uint16_t period_ms) {
-	uint8_t slot_number;
+// Adding a task to the task array and invoking its constructor
+os_t task_add(void (*task_ptr)(run_mode_t), uint32_t period_ms) {
+	int slot_number;
 	if(task_ptr == nullptr)										return debug_print(os_nullptr, __func__, task_ptr, period_ms);
-	if(period_ms < TICK_PERIOD_MS)								return debug_print(os_task_period_under_range, __func__, task_ptr, period_ms);
-	IRQ_DISABLE();
-	if(task_check_running(task_ptr)) 							{IRQ_ENABLE(); return debug_print(os_task_already_created, __func__, task_ptr, period_ms);}
-	if(task_find_free_slot(&slot_number) == os_no_free_slot)	{IRQ_ENABLE(); return debug_print(os_no_free_slot, __func__, task_ptr, period_ms);}
+	if(period_ms == 0)											return debug_print(os_period_under_range, __func__, task_ptr, period_ms);
+	if(period_ms > INT32_MAX)									return debug_print(os_period_over_range, __func__, task_ptr, period_ms);
+	if(task_check_running(task_ptr)) 							return debug_print(os_task_already_created, __func__, task_ptr, period_ms);
+	if(task_find_free_slot(&slot_number) == os_no_free_slot)	return debug_print(os_no_free_slot, __func__, task_ptr, period_ms);
 
-	task_table[slot_number].counter  = (period_ms / TICK_PERIOD_MS)-1;
-	task_table[slot_number].period   = period_ms / TICK_PERIOD_MS;
-	task_table[slot_number].flag     = false;
-	task_table[slot_number].task_ptr = task_ptr;
-	IRQ_ENABLE();
+	task_table[slot_number].task_ptr    = task_ptr;
+	task_table[slot_number].period      = period_ms;
+	task_table[slot_number].next_run_ms = hal_time_ms() + period_ms;
 
 	#if DIAG_USE
 		diag_add(task_ptr);
 	#endif
 
 	task_ptr(os_constructor);
-	return debug_print(period_ms % TICK_PERIOD_MS ? os_period_rounded : os_ok, __func__, task_ptr, period_ms);
+	return debug_print(os_ok, __func__, task_ptr, period_ms);
 }
 
 // Execute task destructor and then remove it from the array
 os_t task_remove(void (*task_ptr)(run_mode_t)) {
-	uint8_t slot_number;
+	int slot_number;
 	if(task_ptr == nullptr)										return debug_print(os_nullptr, __func__, task_ptr, 0);
-	IRQ_DISABLE();
-	if(task_find(task_ptr, &slot_number)) 						{IRQ_ENABLE(); return debug_print(os_not_found, __func__, task_ptr, 0);}
+	if(task_find(task_ptr, &slot_number)) 						return debug_print(os_not_found, __func__, task_ptr, 0);
 	
-	task_table[slot_number].counter  = 0;
-	task_table[slot_number].period   = 0;
-	task_table[slot_number].flag     = false;
-	task_table[slot_number].task_ptr = nullptr;									// Clear task from the array
-	IRQ_ENABLE();
-
 	task_ptr(os_destructor);													// Execute task destructor
+
+	task_table[slot_number].task_ptr    = nullptr;								// Clear task from the array
+	task_table[slot_number].period      = 0;
+	task_table[slot_number].next_run_ms = 0;
+
 	return debug_print(os_ok, __func__, task_ptr, 0);
 }
 
 // Change the period of task execution
-os_t task_period_change(void (*task_ptr)(run_mode_t), uint16_t period_ms) {
-	uint8_t slot_number;
+os_t task_period_change(void (*task_ptr)(run_mode_t), uint32_t period_ms) {
+	int slot_number;
 	if(task_ptr == nullptr)										return debug_print(os_nullptr, __func__, task_ptr, period_ms);
-	if(period_ms < TICK_PERIOD_MS)								return debug_print(os_task_period_under_range, __func__, task_ptr, period_ms);
-	IRQ_DISABLE();
-	if(task_find(task_ptr, &slot_number))						{IRQ_ENABLE(); return debug_print(os_not_found, __func__, task_ptr, period_ms);}
+	if(period_ms == 0)											return debug_print(os_period_under_range, __func__, task_ptr, period_ms);
+	if(period_ms > INT32_MAX)									return debug_print(os_period_over_range, __func__, task_ptr, period_ms);
+	if(task_find(task_ptr, &slot_number))						return debug_print(os_not_found, __func__, task_ptr, period_ms);
 	
-	task_table[slot_number].counter	= (period_ms / TICK_PERIOD_MS)-1;
-	task_table[slot_number].period	= period_ms / TICK_PERIOD_MS;
-	task_table[slot_number].flag	= false;
-	IRQ_ENABLE();
-	return debug_print(period_ms % TICK_PERIOD_MS ? os_period_rounded : os_ok, __func__, task_ptr, period_ms);
+	task_table[slot_number].period      = period_ms;
+	task_table[slot_number].next_run_ms = hal_time_ms() + period_ms;
+
+	return debug_print(os_ok, __func__, task_ptr, period_ms);
 }
 
 // Checking whether a task has been added to the array of tasks (rather than whether it is currently being executed)
 bool task_is_running(void (*task_ptr)(run_mode_t)) {
 	if(task_ptr == nullptr)										return false;
-	IRQ_DISABLE();
 	bool result = task_check_running(task_ptr);
-	IRQ_ENABLE();
 	return result;
 }
 
@@ -455,3 +367,29 @@ const char * task_get_name(void (*task_ptr)(run_mode_t)) {
 		return "nullptr";
 	}
 }
+
+// ========================================
+// Task control commands (remove, kill)
+// ========================================
+
+#if USE_CMD_TASK_REMOVE
+	void remove_cmd(int argc, char * argv[]) {
+		CMD_HELP("task_name:str");
+	
+		char task_name[100] = {0};
+		size_t task_name_length = 0;
+		if(parse_ascii_string(argv[1], task_name, &task_name_length, sizeof(task_name), 1)) return;
+
+		for(int i=0; i<TASK_MAXCOUNT; i++) {
+			if(task_table[i].task_ptr) {
+				if(strcmp(task_name, task_get_name(task_table[i].task_ptr)) == 0) {
+					LOGI("Found %d", i);
+					task_remove(task_table[i].task_ptr);
+					return;
+				}
+			}
+		}
+
+		LOGE("Not found");
+	}
+#endif

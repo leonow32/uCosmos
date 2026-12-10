@@ -1,14 +1,7 @@
-#ifndef UCOSMOS_LOG_H_
-#define UCOSMOS_LOG_H_
+#ifndef UCOSMOS_HAL_H_
+#define UCOSMOS_HAL_H_
 
-#if ESP_PLATFORM
-	#include "esp_clk_tree.h"
-	#include "esp_log.h"
-	#include "esp_timer.h"
-#elif PICO_RP2040 || PICO_RP2350
-	#include <stdio.h>	
-	#include "pico/stdlib.h"
-#endif
+#include <stdio.h>
 
 // ANSI text format and color codes
 #define FORMAT_RESET		"\x1B[0m"
@@ -64,10 +57,17 @@
 	#define LOGD(text, ...) ESP_LOGD(__FILE_NAME__, text, ##__VA_ARGS__)
 #elif PICO_RP2040 || PICO_RP2350
 	#include "pico/stdlib.h"
-	#define LOGE(text, ...) printf(TEXT_RED    "E (%llu) %s: " text FORMAT_RESET "\n", time_us_64() / 1000, __FILE_NAME__, ##__VA_ARGS__)
-	#define LOGW(text, ...) printf(TEXT_YELLOW "W (%llu) %s: " text FORMAT_RESET "\n", time_us_64() / 1000, __FILE_NAME__, ##__VA_ARGS__)
-	#define LOGI(text, ...) printf(TEXT_GREEN  "I (%llu) %s: " text FORMAT_RESET "\n", time_us_64() / 1000, __FILE_NAME__, ##__VA_ARGS__)
-	#define LOGD(text, ...) printf(TEXT_WHITE  "D (%llu) %s: " text FORMAT_RESET "\n", time_us_64() / 1000, __FILE_NAME__, ##__VA_ARGS__)
+	#define LOGE(text, ...) printf(TEXT_RED    "E (%" PRIu64 ") %s: " text FORMAT_RESET "\n", time_us_64() / 1000, __FILE_NAME__, ##__VA_ARGS__)
+	#define LOGW(text, ...) printf(TEXT_YELLOW "W (%" PRIu64 ") %s: " text FORMAT_RESET "\n", time_us_64() / 1000, __FILE_NAME__, ##__VA_ARGS__)
+	#define LOGI(text, ...) printf(TEXT_GREEN  "I (%" PRIu64 ") %s: " text FORMAT_RESET "\n", time_us_64() / 1000, __FILE_NAME__, ##__VA_ARGS__)
+	#define LOGD(text, ...) printf(TEXT_WHITE  "D (%" PRIu64 ") %s: " text FORMAT_RESET "\n", time_us_64() / 1000, __FILE_NAME__, ##__VA_ARGS__)
+#else
+	#error "Platform not supported"
 #endif
+
+uint64_t hal_time_us(void);
+uint32_t hal_time_ms(void);
+void     hal_sleep(uint32_t time_ms);
+int      hal_getchar(void);
 
 #endif

@@ -5,11 +5,15 @@ What is uCosmos?
 * **OS** - Operating System
 * **MOS** - Metal Oxide Semiconductor (yeah, that's dumb...)
 
-This is a simple, single-threaded, single-core lightweight cooperative scheduler and command-line interpreter designed for microcontrollers. It currently supports microcontrollers such as the Espressif ESP32, as well as the Raspberry Pi RP2040, RP2350, and RP2354; however, adding support for other devices is very straightforward. All that is required is a single timer that triggers an interrupt at regular intervals and an input stream for keyboard data, such as a UART or USB interface.
+This is a simple, single-threaded, single-core, **tickless** lightweight cooperative scheduler and command-line interpreter designed for microcontrollers. It currently supports microcontrollers such as the Espressif ESP32, as well as the Raspberry Pi RP2040, RP2350, and RP2354; however, adding support for other devices is very straightforward. All that is required is:
+
+- an absolute time clock to ensure all tasks are executed according to the schedule,
+- a single timer to wake the processor from its sleep state between task executions,
+- an input/output stream - for most cases UART or USB interface.
 
 ## Features
 
-- Cooperative, non-preemptive scheduler driven by a single hardware timer.
+- Cooperative, non-preemptive, tickless task scheduler.
 - Periodic tasks with configurable periods.
 - Full task lifecycle supported: constructor, destructor, run and identification.
 - A built-in command-line interpreter that generates standard `argc` and `argv` data.
@@ -17,7 +21,7 @@ This is a simple, single-threaded, single-core lightweight cooperative scheduler
 - CTRL-Z to recall the last command.
 - Rich, type-safe set of argument parsers for 8/16/32/64-bit signed integers, 8/16/32/64-bit unsigned integers, float/double values, ASCII characters, ASCII strings, HEX strings and timestamps.
 - Optional diagnostic subsystem measuring task execution time, overruns, total execution time and total CPU usage.
-- Portable and compact code: the hardware abstraction layer consists of a handful of macros, so porting to a new MCU is very easy.
+- Portable and compact code: the hardware abstraction layer is just a few functions and defines, so porting to a new MCU is very easy.
 
 ## Why use uCosmos?
 
@@ -44,9 +48,15 @@ uCosmos may be a better choice than a traditional RTOS when:
 - Debugging simplicity is important,
 - The application does not require preemption or blocking APIs.
 
-## Table of contents
+## Supported platforms
 
-- [Supported platforms](#supported-platforms)
+| Platform                 | Toolchain |
+|--------------------------|-----------|
+| Espressif ESP32          | ESP-IDF   |
+| Raspberry Pi Pico RP2xxx | Pico SDK  |
+
+# Table of contents
+
 - [Hello World!](#hello-world)
 - [Architecture overview](#architecture-overview)
   - [Folder tree](#folder-tree)
@@ -64,6 +74,7 @@ uCosmos may be a better choice than a traditional RTOS when:
 - [Command line](#command-line)
   - [Command line basics](#command-line-basics)
   - [Command list](#command-list)
+  - [Commands available after authentication](#commands-available-after-authentication)
   - [Creating custom commands](#creating-custom-commands)
   - [Command help](#command-help)
   - [Argument parsers](#argument-parsers)
@@ -76,17 +87,10 @@ uCosmos may be a better choice than a traditional RTOS when:
     - [Time](#time)
 - [Diagnostic tools](#diagnostic-tools)
     - [Task monitor](#task-monitor)
-	- [Time measurement](#time-measurement)
+    - [Time measurement](#time-measurement)
 - [Logs](#logs)
   - [Formatting and colors](#formatting-and-colors)
 - [Change log](#change-log)
-
-## Supported platforms
-
-| Platform                 | Toolchain |
-|--------------------------|-----------|
-| Espressif ESP32          | ESP-IDF   |
-| Raspberry Pi Pico RP2xxx | Pico SDK  |
 
 # Hello World!
 
@@ -152,7 +156,7 @@ your_project
 │       lcd_display_config.h       - Config file for LCD Display component
 │       uCosmos_config.h           - Config file for uCosmos component
 │
-├── clock                          - Example of a very simple component: no config file, no commands
+├── clock                          - Example of a very simple component
 │       clock.cpp
 │       clock.h
 │
@@ -180,7 +184,8 @@ your_project
     │   commands.hxx
     │   console.cpp
     │   console.h
-    │   log.h
+    │   hal.cpp
+    │   hal.h
     │   readme.md                  - You are reading this file
     │   task.cpp
     │   task.h
@@ -188,9 +193,11 @@ your_project
     │   uCosmos.h
     │
     └── template
+            _commands.h            - Copy this file to `_config` folder
+            _commands_auth.h       - Copy this file to `_config` folder if needed
+            _config.h              - Copy this file to `_config` folder
             uCosmos_config.h       - Copy this file to `_config` folder
             uCosmos_template.h
-            _commands.h            - Copy this file to `_config` folder
 ```
 
 ## Cloning the repository
@@ -285,7 +292,7 @@ Let’s look at how component configuration files work, using the `clock` compon
 
 Next, copy the default configuration as many times as you have products; for instance, the example below shows two configurations - one for `PRODUCT_BASIC` and one for `PRODUCT_PREMIUM`. If several products share an identical configuration, you can group them using the `||` operator, like this: `PRODUCT_BASIC || PRODUCT_PREMIUM`. In our example, the configuration for these two products differs slightly.
 
-Note two important details. At the end of the configuration for each product, we define `#define CLOCK_CONFIG_DONE`. This helps identify errors that might occur if you add a new product to the main configuration but forget to include a specific component. In such a case, the compilation process will trigger an `#error "Missing config"` rather than a flood of messages reporting that certain variables could not be found. Secondly, there is `#define CLOCK_CONFIG_VERSION 261116`, which records the date the configuration template was last updated, in `YYMMDD` format. Keep in mind that the component code resides in the submodule, while the configuration file belongs to your own repository. If you update the submodule, the new version may include configuration changes that you will need to transfer from the template to your file in the `_config` folder. If it turns out that a component submodule requires an update to its configuration file, you will receive the following message: `#error "The version of the configuration file stored in the repository is not supported.. Please copy clock/template/clock_config.h to your _config folder"`.
+Note two important details. At the end of the configuration for each product, we define `#define CLOCK_CONFIG_DONE`. This helps identify errors that might occur if you add a new product to the main configuration but forget to include a specific component. In such a case, the compilation process will trigger an `#error "Missing config"` rather than a flood of messages reporting that certain variables could not be found. Secondly, there is `#define CLOCK_CONFIG_VERSION 261116`, which records the date the configuration template was last updated, in `YYMMDD` format. Keep in mind that the component code resides in the submodule, while the configuration file belongs to your own repository. If you update the submodule, the new version may include configuration changes that you will need to transfer from the template to your file in the `_config` folder. If it turns out that a component submodule requires an update to its configuration file, you will receive the following message: `#error "The version of the configuration file stored in the repository is not supported. Please copy clock/template/clock_config.h to your _config folder."`.
 
 ```c++
 // File _config/clock_config.h
@@ -321,15 +328,15 @@ Note two important details. At the end of the configuration for each product, we
 
 # Task management
 
-A task is, in essence, a C++ function written in a specific way. This function is invoked by the system scheduler at a configured period (or, more precisely, no more frequently than at a configured period) and continues to run until it completes its execution and returns via `return` instruction. There are no mechanisms for task preemption, nor are there separate stacks for each task-unlike in FreeRTOS. This solution is simple and effective, but it is important to note that **if a single task hangs, the entire system will hang**.
+A task is, in essence, a C++ function written in a specific way. This function is executed by the system scheduler at a configured period (or, more precisely, no more frequently than at a configured period) and continues to run until it completes its execution and returns via `return` instruction. There are no mechanisms for task preemption, nor are there separate stacks for each task-unlike in FreeRTOS. This solution is simple and effective, but it is important to note that **if a single task hangs, the entire system will hang**.
 
 A task function always returns `void` and accepts a single argument, `run_mode`, which defines the mode in which the task is called. Possible values ​​include:
 - `os_run` – a standard, periodic execution.
 - `os_constructor` – the task constructor, called immediately after the task is added to the scheduler’s task array.
-- `os_destructor` – the task destructor, called after the task is removed from the scheduler’s task array.
+- `os_destructor` – the task destructor, called before the task is removed from the scheduler’s task array.
 - `os_id` – an identification call, used solely to retrieve the task's name for diagnostic purposes.
 
-There is an important detail regarding the task destructor when a task removes itself. In such a case, the task is invoked by the scheduler with the `os_run` argument. To initiate its own removal, the task calls the `task_remove()` function, passing itself as an argument. `task_remove()` then triggers the task's destructor; however, once the destructor finishes, execution returns to the main body of the task function. This means that a task that has initiated its own removal continues to execute for a short period until it reaches its own `return` statement. Therefore, **it is good practice for the removal of a task to be the last instruction that the task executes, immediately followed by a `return` statement**.
+There is an important detail regarding the task destructor when a task removes itself. In such a case, the task is executed by the scheduler with the `os_run` argument. To initiate its own removal, the task calls the `task_remove()` function, passing itself as an argument. `task_remove()` then triggers the task's destructor; however, once the destructor finishes, execution returns to the main body of the task function. This means that a task that has initiated its own removal continues to execute for a short period until it reaches its own `return` statement. Therefore, **it is good practice for the removal of a task to be the last instruction that the task executes, immediately followed by a `return` statement**.
 
 ## Task template
 
@@ -386,7 +393,7 @@ void template_task(run_mode_t run_mode) {
 
 ## Adding a task
 
-To add a task to the scheduler's task table, call the function `os_t task_add(void (*task_ptr)(run_mode_t), uint16_t period_ms)`, where `task_ptr` is a pointer to the task and `period_ms` is the task's requested execution period given in milliseconds. After adding the task, it is called with the `os_constructor` argument. The constructor is called immediately and synchronously from `task_add()`.
+To add a task to the scheduler's task table, call the function `os_t task_add(void (*task_ptr)(run_mode_t), uint32_t period_ms)`, where `task_ptr` is a pointer to the task and `period_ms` is the task's requested execution period given in milliseconds. After adding the task, it is called with the `os_constructor` argument. The constructor is called immediately and synchronously from `task_add()`. The first task execution occurs after the `period_ms` time has elapsed.
 
 Examples:
 
@@ -400,10 +407,10 @@ This function can return one of the following values:
 
 - `os_ok` – success.
 - `os_nullptr` – the `task_ptr` argument is `nullptr`.
-- `os_task_period_under_range` – the task was not added because its execution period is shorter than the system tick period, defined by the `TICK_PERIOD_MS` parameter in the configuration file.
+- `os_period_under_range` - the task was not added because its execution period is lower than 1 millisecond.
+- `os_period_over_range` - the task was not added because its execution period is greater than 0x7FFFFFFF milliseconds (24 days).
 - `os_task_already_created` – the specified task has already been added; duplicate tasks cannot be added.
 - `os_no_free_slot` – no space available in the task array; consider increasing the `TASK_MAXCOUNT` parameter in the configuration file.
-- `os_period_rounded` – the task was added, but since the requested period is not a multiple of `TICK_PERIOD_MS`, the period has been rounded.
 
 ## Removing a task
 
@@ -425,7 +432,7 @@ This function can return one of the following values:
 
 ## Changing a task period
 
-To change the execution period of a task, call the function `os_t task_period_change(void (*task_ptr)(run_mode_t), uint16_t period_ms)`, where `task_ptr` is a pointer to the task and `period_ms` is the task's execution period given in milliseconds.
+To change the execution period of a task, call the function `os_t task_period_change(void (*task_ptr)(run_mode_t), uint32_t period_ms)`, where `task_ptr` is a pointer to the task and `period_ms` is the task's execution period given in milliseconds.
 
 Examples:
 
@@ -440,8 +447,8 @@ This function can return one of the following values:
 - `os_ok` – success.
 - `os_nullptr` – the `task_ptr` argument is `nullptr`.
 - `os_not_found` - the specified task is not present in the scheduler's task array.
-- `os_task_period_under_range` – operation not possible because its execution period is shorter than the system tick period, defined by the `TICK_PERIOD_MS` parameter in the configuration file.
-- `os_period_rounded` – the period has been changed, but since the requested period is not a multiple of `TICK_PERIOD_MS`, the period has been rounded.
+- `os_period_under_range` - the task was not added because its execution period is lower than 1 millisecond.
+- `os_period_over_range` - the task was not added because its execution period is greater than 0x7FFFFFFF milliseconds (24 days).
 
 ## Checking whether a task is added
 
@@ -544,7 +551,7 @@ If the `CONSOLE_USE_AUTH` option is enabled in the `_config/_uCosmos_config.h` f
 
 The list of commands available after authentication is defined in the `_config/_commands_auth.h` file. This file functions in the same way as the command list discussed previously.
 
-To access these hidden commands, use the `console_authenticate(bool value)` function. Passing `true` makes the hidden commands visible, while `false` hides them. Note that you must implement an authentication procedure—for example, by hashing a password using the SHA256 algorithm and verifying that the resulting hash matches the one stored in Flash memory.
+To access these hidden commands, use the `console_authenticate(bool value)` function. Passing `true` makes the hidden commands visible, while `false` hides them. Note that you must implement an authentication procedure - for example, by hashing a password using the SHA256 algorithm and verifying that the resulting hash matches the one stored in Flash memory.
 
 For demonstration purposes, set `USE_CMD_AUTH` to `true`. This enables the `auth` command, which accepts an argument of `1` or `0` to respectively enable or disable the authenticated mode. The `auth_check` command is included in the list of authenticated commands; therefore, if you attempt to use it without authentication, the system will report that the command is unknown. See the examples in the screenshot below.
 
@@ -585,7 +592,7 @@ It is recommended that you list the argument names and, if useful, their types i
 
 ```c++
 void task_period_change_cmd(int argc, char * argv[]) {
-    CMD_HELP("ptr:hex32 period:dec16");
+    CMD_HELP("ptr:hex32 period:dec32");
     // do something...
 }
 
@@ -655,7 +662,7 @@ Example:
 ```c++
 uint32_t value;
 if(parse_dec(argv[1], &value, 1234)) return;
-printf("Result: %lu", value);         
+printf("Result: %" PRIu32, value);         
 ```
 
 ### Signed integer
@@ -675,7 +682,7 @@ Example:
 ```c++
 int16_t value;
 if(parse_int(argv[1], &value)) return;
-printf("%d", value);
+printf("Result: %" PRId16, value);
 ```
 
 ### Floating point
@@ -693,7 +700,7 @@ Example:
 ```c++
 float value;
 if(parse_float(argv[1], &value)) return;
-printf("%f", value);
+printf("Result: %f", value);
 ```
 
 ### ASCII character
@@ -709,7 +716,7 @@ Example:
 ```c++
 char character;
 if(parse_ascii_char(argv[1], &character)) return;
-printf("%c", character);
+printf("Result: %c", character);
 ```
 
 ### ASCII string
@@ -726,8 +733,8 @@ Example:
 char buffer[16];
 size_t length;
 if(parse_ascii_string(argv[1], buffer, &length, sizeof(buffer), 0)) return;
-printf("length: %u\n", length);
-printf("buffer: %s\n", buffer);
+printf("length: %zu\n", length);
+printf("buffer: %s\n",  buffer);
 ```
 
 ### HEX string
@@ -744,7 +751,7 @@ Example:
 uint8_t buffer[16];
 size_t length;
 if(parse_hex_string(argv[1], buffer, &length, sizeof(buffer))) return;
-printf("length: %u\n", length);
+printf("length: %zu\n", length);
 printf("HEX: ");
 print_hexstr(buffer, length, true, ' ');
 ```
@@ -766,7 +773,7 @@ if(parse_time(argv[1], &time_seconds)) return;
 tm time_struct;
 localtime_r(&time_seconds, &time_struct);
 
-printf("%04u-%02u-%02u %02u:%02u:%02u\n",
+printf("%04d-%02d-%02d %02d:%02d:%02d\n",
     time_struct.tm_year + 1900,
     time_struct.tm_mon + 1,
     time_struct.tm_mday,
@@ -809,7 +816,7 @@ Below the table, two values ​​are displayed:
 
 ## Time measurement
 
-To find out how much time has elapsed since the system started, use the function uint64_t get_time_us().
+To find out how much time has elapsed since the system started, use the function `uint64_t hal_time_us()`.
 
 A more advanced way is to use the `ExecutionTimer` class, which is designed to measure the time between two events. A class starts counting time when its constructor or `.begin()` method is executed. To stop the measurement, call the `.end()` method, and retrieve the result using the `.get()` method. Alternatively, you can use the `.print(const char * text = nullptr)` method, which displays the result on the console, optionally accompanied by a text message if provided. Furthermore, `.print()` displays the time in milliseconds, with microseconds shown after a decimal point, using three significant digits - a format that is both readable and convenient.
 
@@ -820,7 +827,7 @@ ExecutionTimer timer1 = ExecutionTimer();
 // do something
 timer1.end();
 uint64_t result = timer1.get();
-printf("Execution timer: %llu ms\n", result / 1000);
+printf("Execution timer: %" PRIu64 " ms\n", result / 1000);
 
 ExecutionTimer timer2 = ExecutionTimer();
 // do something
@@ -869,11 +876,11 @@ uint8_t  u8    = 255;
 uint16_t u16   = 65535;
 uint32_t u32   = 4294967295UL;
 
-LOGI("character = %c", character);
-LOGI("integer = %d", integer);
-LOGI("u8 = %u", u8);
-LOGI("u16 = %u", u16);
-LOGI("u32 = %lu", u32);
+LOGI("character = %c",       character);
+LOGI("integer   = %d",       integer);
+LOGI("u8        = %" PRIu8,  u8);
+LOGI("u16       = %" PRIu16, u16);
+LOGI("u32       = %" PRIu32, u32);
 ```
 
 ## Formatting and colors
@@ -898,6 +905,15 @@ You can try the command `colors` on the console. It is available if `USE_CMD_COL
 # Change log
 
 The project has been under continuous development since 2011.
+
+## 5.6.0 - 2026.12.05
+* Changed the scheduler's design concept from a tick-counter-based approach to an absolute-time-based approach, operating as a tickless scheduler. As a result, the task execution period is now represented by a 32-bit variable instead of a 16-bit one. Furthermore, the task period can range from 1 ms to 24 days and can be set with a resolution of up to 1 ms.
+* Added `hal.cpp` and `hal.h` files, to which all hardware dependent functions and definitions have been moved, ensuring that all other files remain hardware independent.
+* Added example of `_config.h` file to `template` folder.
+* Added new logo.
+* Added `remove` command to manually remove a task.
+
+* Changed print specifiers for variables with a specific bit length to `PRI...`.
 
 ## 5.5.0 - 2026.12.01
 * Added a second list of commands, which are available after prior authentication.

@@ -2,7 +2,8 @@
 #include <cmath>
 #include <string.h>
 #include <type_traits>
-#include "log.h"
+#include <inttypes.h>
+#include "hal.h"
 #include "console.h"
 #include "../_config/_commands.h"
 
@@ -40,20 +41,11 @@ static void prompt_show(void) {
 void console_task(run_mode_t run_mode) {
 	if(run_mode == os_run) {
 		while(1) {																			// Process all the characters in the input stream
+			int chr = hal_getchar();														// Get a character from the input or -1 in case no input in the buffer
 
-			#if ESP_PLATFORM				
-				int chr = getchar();														// getchar() is non-blocking on ESP32
-				if(chr == EOF) {
-					return;
-				}
-			#elif PICO_RP2040 || PICO_RP2350
-				int chr = getchar_timeout_us(0);											// Read a character from console input
-				if(chr == PICO_ERROR_TIMEOUT) {
-					return;
-				}
-			#else
-				#error "Platform not supported"
-			#endif
+			if(chr == -1) {																	// If no input
+				return;
+			}
 
 			if(chr == ESC) {																// If the received char is ESCAPE - clear the buffer and display the prompt
 				received_cnt = 0;
@@ -250,6 +242,7 @@ template<typename T> parse_res parse_uint(const char * arg, T * output, uint8_t 
 	if(base < 2 || base > 16)	return debug(parse_wrong_base, arg);
 
 	const char * arg_copy = arg;
+	bool any_digit_found = false;
 	*output = 0;
 
 	while(*arg) {
@@ -264,9 +257,10 @@ template<typename T> parse_res parse_uint(const char * arg, T * output, uint8_t 
 		if(*output > max / base) 								return debug(parse_over_range, arg_copy);
 		if(*output == max / base && char_value > max % base)	return debug(parse_over_range, arg_copy);
 		*output = *output * base + char_value;
+		any_digit_found = true;
 	}
 
-	return parse_ok;
+	return any_digit_found ? parse_ok : debug(parse_error, arg_copy);
 }
 
 template parse_res parse_uint<uint8_t>(const char *, uint8_t *, uint8_t, uint8_t);
@@ -296,6 +290,7 @@ template<typename T> parse_res parse_int(const char * arg, T * output) {
 	if(output == nullptr)	return debug(parse_nullptr, arg);
 
 	const char * arg_copy = arg;
+	bool any_digit_found = false;
 	bool negative = false;
 	
 	if(*arg == '-') {
@@ -327,9 +322,11 @@ template<typename T> parse_res parse_int(const char * arg, T * output) {
 			if(*output > (std::numeric_limits<T>::max() - char_value) / 10) return debug(parse_over_range, arg_copy);
 			*output = *output * 10 + char_value;
 		}
+
+		any_digit_found = true;
 	} 
 
-	return parse_ok;
+	return any_digit_found ? parse_ok : debug(parse_error, arg_copy);
 }
 
 template parse_res parse_int<int8_t>(const char *, int8_t *);
@@ -558,11 +555,11 @@ void print_ok(void) {
 void print_hexstr(const uint8_t array[], size_t len, bool new_line, char separator) {
 	if(len) {
 		while(--len) {
-			printf("%02X", *array++);
+			printf("%02" PRIX8, *array++);
 			if(separator) printf("%c", separator);
 		}
 
-		printf("%02X", *array++);
+		printf("%02" PRIX8, *array++);
 	}
 
 	if(new_line) printf("\n");
@@ -574,17 +571,17 @@ void print_hexstr(const uint8_t array[], size_t len, bool new_line, char separat
 
 #if USE_CMD_ALL
 	void all_commands_cmd(int argc, char * argv[]) {
-		printf(TEXT_WHITE_BRIGHT "Num\tPointer\t\tName\n" FORMAT_RESET);
+		printf(TEXT_WHITE_BRIGHT " No Name\n" FORMAT_RESET);
 		
-		for(uint16_t i=0; i<(sizeof(command_list)/sizeof(command_struct)); i++) {
-			printf("%u\t%08lX\t%s\n", i, uint32_t(command_list[i].ptr), command_list[i].name);
+		for(int i=0; i<(sizeof(command_list)/sizeof(command_struct)); i++) {
+			printf("%3d %s\n", i, command_list[i].name);
 		}
 
 		#if CONSOLE_USE_AUTH
 			if(authenticated) {
 				printf("Commands available after authentication:\n");
-				for(uint16_t i=0; i<(sizeof(command_auth_list)/sizeof(command_struct)); i++) {
-					printf("%u\t%08lX\t%s\n", i, uint32_t(command_auth_list[i].ptr), command_auth_list[i].name);
+				for(int i=0; i<(sizeof(command_auth_list)/sizeof(command_struct)); i++) {
+					printf("%3d %s\n", i, command_auth_list[i].name);
 				}
 			}
 		#endif
