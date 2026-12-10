@@ -447,8 +447,8 @@ This function can return one of the following values:
 - `os_ok` – success.
 - `os_nullptr` – the `task_ptr` argument is `nullptr`.
 - `os_not_found` - the specified task is not present in the scheduler's task array.
-- `os_period_under_range` - the task was not added because its execution period is lower than 1 millisecond.
-- `os_period_over_range` - the task was not added because its execution period is greater than 0x7FFFFFFF milliseconds (24 days).
+- `os_period_under_range` - the task period was not changed because it is lower than 1 millisecond.
+- `os_period_over_range` - the task period not changed because it is greater than 0x7FFFFFFF milliseconds (24 days).
 
 ## Checking whether a task is added
 
@@ -547,7 +547,7 @@ const command_struct command_list[] = {
 
 ## Commands available after authentication
 
-If the `CONSOLE_USE_AUTH` option is enabled in the `_config/_uCosmos_config.h` file, you can utilize a secondary list of commands that become available only after authentication. Without authentication, these commands are inaccessible and remain hidden when the `?` command is executed; consequently, the user is unaware that such hidden commands exist within the system. This functionality can be used for device maintenance or for modifying settings that should not be accessible to everyone.
+If the `CONSOLE_USE_AUTH` option is enabled in the `_config/uCosmos_config.h` file, you can utilize a secondary list of commands that become available only after authentication. Without authentication, these commands are inaccessible and remain hidden when the `?` command is executed; consequently, the user is unaware that such hidden commands exist within the system. This functionality can be used for device maintenance or for modifying settings that should not be accessible to everyone.
 
 The list of commands available after authentication is defined in the `_config/_commands_auth.h` file. This file functions in the same way as the command list discussed previously.
 
@@ -662,7 +662,7 @@ Example:
 ```c++
 uint32_t value;
 if(parse_dec(argv[1], &value, 1234)) return;
-printf("Result: %" PRIu32, value);         
+printf("Result: %" PRIu32 "\n", value);         
 ```
 
 ### Signed integer
@@ -682,7 +682,7 @@ Example:
 ```c++
 int16_t value;
 if(parse_int(argv[1], &value)) return;
-printf("Result: %" PRId16, value);
+printf("Result: %" PRId16 "\n", value);
 ```
 
 ### Floating point
@@ -700,7 +700,7 @@ Example:
 ```c++
 float value;
 if(parse_float(argv[1], &value)) return;
-printf("Result: %f", value);
+printf("Result: %f\n", value);
 ```
 
 ### ASCII character
@@ -716,7 +716,7 @@ Example:
 ```c++
 char character;
 if(parse_ascii_char(argv[1], &character)) return;
-printf("Result: %c", character);
+printf("Result: %c\n", character);
 ```
 
 ### ASCII string
@@ -912,6 +912,7 @@ The project has been under continuous development since 2011.
 * Added example of `_config.h` file to `template` folder.
 * Added new logo.
 * Added `remove` command to manually remove a task.
+* Removed all the stuff needed for old tick-counter sheduler: `TICK_PERIOD_MS`, `os_period_rounded`, etc.
 
 * Changed print specifiers for variables with a specific bit length to `PRI...`.
 

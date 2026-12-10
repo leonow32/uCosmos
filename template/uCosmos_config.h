@@ -17,7 +17,7 @@
 	#define CONSOLE_COMMAND_LENGTH			250				// Size of the command buffer in RAM
 	#define CONSOLE_MAX_ARGC				11				// Max count of arguments, including command name
 	#define CONSOLE_USE_AUTH				true			// Enable the second list of commands, available after prior authentication
-	#define CONSOLE_USE_HELP				true			// Enable CMD_HELP macro in all commands whick support it
+	#define CONSOLE_USE_HELP				true			// Enable CMD_HELP macro in all commands which support it
 	#define CONSOLE_USE_CTRL_Z				true			// CTRL-Z recalls the last used command
 
 	// Available console commands

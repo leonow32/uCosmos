@@ -2,6 +2,7 @@
 #define UCOSMOS_HAL_H_
 
 #include <stdio.h>
+#include <inttypes.h>
 
 // ANSI text format and color codes
 #define FORMAT_RESET		"\x1B[0m"

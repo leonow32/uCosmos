@@ -320,7 +320,7 @@ void exit_cmd(int argc, char * argv[]) {
 		// -------------------------------------------------------------------------------------------------
 
 		#if CONSOLE_USE_AUTH == false
-			#error "CONSOLE_USE_AUTH must be true to use this funkction"
+			#error "CONSOLE_USE_AUTH must be true to use this function"
 		#endif
 
 		CMD_HELP("0=disabled, 1=enabled");
