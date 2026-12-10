@@ -51,6 +51,10 @@ extern const char * task_name;
 	void diag_clear_cmd(int argc, char * argv[]);
 #endif
 
+#if USE_CMD_TASK_REMOVE
+	void remove_cmd(int argc, char * argv[]);
+#endif
+
 class ExecutionTimer {
 	private:
 		uint64_t time_begin;

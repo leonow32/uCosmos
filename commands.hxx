@@ -14,11 +14,24 @@
 	{"time",					time_print_cmd},
 #endif
 
-#if USE_CMD_TASK_COMMANDS
-	{"add",						task_add_cmd},
-	{"rem",						task_remove_cmd},
-	{"per",						task_period_change_cmd},
-	{"exe",						task_exe_cmd},
+#if USE_CMD_TASK_REMOVE
+	{"remove",					remove_cmd},
+#endif
+
+#if USE_CMD_ALL
+	{"?",						all_commands_cmd},
+#endif
+
+#if USE_CMD_COLORS
+	{"colors",					colors_cmd},
+#endif
+
+#if USE_CMD_SLEEP
+	{"sleep",					sleep_cmd},
+#endif
+
+#if USE_CMD_AUTH
+	{"auth",					auth_cmd},
 #endif
 
 #if USE_CMD_TASK_DEMO
@@ -26,10 +39,6 @@
 	{"demo2_add",				demo2_add_cmd},
 	{"demo1_rem",				demo1_remove_cmd},
 	{"demo2_rem",				demo2_remove_cmd},
-#endif
-
-#if USE_CMD_ALL
-	{"?",						all_commands_cmd},
 #endif
 
 #if USE_CMD_PARSE_DEMO
@@ -68,16 +77,4 @@
 	{"wrong2",					wrong2_cmd},
 	{"wrong3",					wrong3_cmd},
 	{"wrong4",					wrong4_cmd},
-#endif
-
-#if USE_CMD_COLORS
-	{"colors",					colors_cmd},
-#endif
-
-#if USE_CMD_SLEEP
-	{"sleep",					sleep_cmd},
-#endif
-
-#if USE_CMD_AUTH
-	{"auth",					auth_cmd},
 #endif

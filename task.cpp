@@ -3,6 +3,7 @@
 #include "task.h"
 #include "uCosmos.h"
 #include <inttypes.h>
+#include <string.h>
 
 const char * task_name = nullptr;
 bool exit_request = false;
@@ -366,3 +367,29 @@ const char * task_get_name(void (*task_ptr)(run_mode_t)) {
 		return "nullptr";
 	}
 }
+
+// ========================================
+// Task control commands (remove, kill)
+// ========================================
+
+#if USE_CMD_TASK_REMOVE
+	void remove_cmd(int argc, char * argv[]) {
+		CMD_HELP("task_name:str");
+	
+		char task_name[100] = {0};
+		size_t task_name_length = 0;
+		if(parse_ascii_string(argv[1], task_name, &task_name_length, sizeof(task_name), 1)) return;
+
+		for(int i=0; i<TASK_MAXCOUNT; i++) {
+			if(task_table[i].task_ptr) {
+				if(strcmp(task_name, task_get_name(task_table[i].task_ptr)) == 0) {
+					LOGI("Found %d", i);
+					task_remove(task_table[i].task_ptr);
+					return;
+				}
+			}
+		}
+
+		LOGE("Not found");
+	}
+#endif

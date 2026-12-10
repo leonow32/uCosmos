@@ -911,6 +911,8 @@ The project has been under continuous development since 2011.
 * Added `hal.cpp` and `hal.h` files, to which all hardware dependent functions and definitions have been moved, ensuring that all other files remain hardware independent.
 * Added example of `_config.h` file to `template` folder.
 * Added new logo.
+* Added `remove` command to manually remove a task.
+
 * Changed print specifiers for variables with a specific bit length to `PRI...`.
 
 ## 5.5.0 - 2026.12.01
