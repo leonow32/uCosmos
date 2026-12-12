@@ -72,13 +72,12 @@ void diag_clear_cmd(int argc, char * argv[]) {
 
 #if USE_CMD_TASK_MONITOR
 void task_monitor_cmd(int argc, char * argv[]) {
-	printf(TEXT_WHITE_BRIGHT " No  Pointer Period [ms] Name\n" FORMAT_RESET);
+	printf(TEXT_WHITE_BRIGHT " No Period [ms] Name\n" FORMAT_RESET);
 	
 	for(int i=0; i<TASK_MAXCOUNT; i++) {
 		if(task_table[i].task_ptr) {
-			printf("%3d %08" PRIXPTR " %11" PRIu32 " %s\n", 
+			printf("%3d %11" PRIu32 " %s\n", 
 				i, 
-				uintptr_t(task_table[i].task_ptr), 
 				task_table[i].period, 
 				task_get_name(task_table[i].task_ptr)
 			);
