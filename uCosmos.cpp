@@ -18,7 +18,7 @@ void uCosmos_init(void) {
 		printf("\n");
 		printf(TEXT_YELLOW "       ╭───╮╭───╮╭───╮╭─┬─╮╭───╮╭───╮\n");
 		printf(TEXT_YELLOW "       │    │   ││    │ │ ││   ││\n");
-		printf(TEXT_YELLOW "  ╷   ╷│    │   │╰───╮│   ││   │╰───╮\n");
+		printf(TEXT_YELLOW "  ╷   ╷│    │   │╰───╮│ ╵ ││   │╰───╮\n");
 		printf(TEXT_YELLOW "  │   ││    │   │    ││   ││   │    │\n");
 		printf(TEXT_YELLOW "  ├───╯╰───╯╰───╯╰───╯╵   ╵╰───╯╰───╯\n");
 		printf(TEXT_CYAN "──" TEXT_YELLOW "│" TEXT_CYAN "────────────────────────────────────\n");
