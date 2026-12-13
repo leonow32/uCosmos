@@ -30,11 +30,26 @@
 
 const command_struct command_list[] = {
 	#include "uCosmos/commands.hxx"
-	#include "cipher_aes128/aes128_demo.hxx"
-	#include "cipher_sbox/sbox_demo.hxx"
-	#include "crc/crc_demo.hxx"
-	#include "tools_esp32/tools_esp32.hxx"
-	#include "tools_rp/tools_rp.hxx"
+
+	#if COMPONENT_CIPHER_AES128
+		#include "cipher_aes128/aes128_demo.hxx"
+	#endif
+	
+	#if COMPONENT_CIPHER_SBOX
+		#include "cipher_sbox/sbox_demo.hxx"
+	#endif
+
+	#if COMPONENT_CRC
+		#include "crc/crc_demo.hxx"
+	#endif
+
+	#if COMPONENT_TOOLS_ESP32
+		#include "tools_esp32/tools_esp32.hxx"
+	#endif
+
+	#if COMPONENT_TOOLS_RP
+		#include "tools_rp/tools_rp.hxx"
+	#endif
 };
 
 #endif
