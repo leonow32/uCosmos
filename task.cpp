@@ -382,7 +382,6 @@ const char * task_get_name(void (*task_ptr)(run_mode_t)) {
 		for(int i=0; i<TASK_MAXCOUNT; i++) {
 			if(task_table[i].task_ptr) {
 				if(strcmp(task_name, task_get_name(task_table[i].task_ptr)) == 0) {
-					LOGI("Found %d", i);
 					task_remove(task_table[i].task_ptr);
 					return;
 				}

@@ -6,6 +6,10 @@
 	#include "esp_timer.h"
 	#include "driver/uart.h"
 
+	void hal_init(void) {
+		return;
+	}
+
 	uint64_t hal_time_us(void) {
 		return uint64_t(esp_timer_get_time());
 	}
@@ -55,6 +59,10 @@
 	#include "pico/time.h"
 	#include "hardware/sync.h"
 
+	void hal_init(void) {
+		return;
+	}
+
 	uint64_t hal_time_us(void) {
 		return time_us_64();
 	}
@@ -74,6 +82,41 @@
 		while(!best_effort_wfe_or_timeout(deadline));								// Sleep with WFE until the deadline is reached
 	}
 
+#elif WIN32 || WIN64
+	#include <conio.h>
+	#include <chrono>
+	#include <thread>
+	#include <windows.h>
+
+	static const auto hal_start_time = std::chrono::steady_clock::now();
+
+	void hal_init(void) {
+		HANDLE output_handle = GetStdHandle(STD_OUTPUT_HANDLE);
+		DWORD console_mode;
+		if(output_handle != nullptr &&
+			output_handle != INVALID_HANDLE_VALUE &&
+			GetConsoleMode(output_handle, &console_mode) &&
+			!SetConsoleOutputCP(CP_UTF8)) {
+			LOGE("SetConsoleOutputCP failed (error %lu)", GetLastError());
+		}
+	}
+
+	uint64_t hal_time_us(void) {
+		auto elapsed = std::chrono::steady_clock::now() - hal_start_time;
+		return uint64_t(std::chrono::duration_cast<std::chrono::microseconds>(elapsed).count());
+	}
+
+	uint32_t hal_time_ms(void) {
+		return uint32_t(hal_time_us() / 1000);
+	}
+
+	int hal_getchar(void) {
+		return _kbhit() ? _getch() : -1;
+	}
+
+	void hal_sleep(uint32_t time_ms) {
+		std::this_thread::sleep_for(std::chrono::milliseconds(time_ms));
+	}
 #else
 	#error "Platform not supported"
 #endif

@@ -2,6 +2,7 @@
 #include "uCosmos.h"
 
 void uCosmos_init(void) {
+	hal_init();
 	LOGI("init");
 
 	#if UCOSMOS_SPLASH_SCREEN == 1

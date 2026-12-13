@@ -3,6 +3,7 @@
 #include <string.h>
 #include <limits>
 #include <inttypes.h>
+#include <time.h>
 #include "commands.h"
 #include "console.h"
 #include "hal.h"
