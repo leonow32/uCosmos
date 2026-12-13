@@ -5,7 +5,7 @@ What is uCosmos?
 * **OS** - Operating System
 * **MOS** - Metal Oxide Semiconductor (yeah, that's dumb...)
 
-This is a simple, single-threaded, single-core, **tickless** lightweight cooperative scheduler and command-line interpreter designed for microcontrollers. It currently supports microcontrollers such as the Espressif ESP32, as well as the Raspberry Pi RP2040, RP2350, and RP2354; however, adding support for other devices is very straightforward. All that is required is:
+This is a simple, single-threaded, single-core, **tickless** lightweight cooperative scheduler and command-line interpreter designed for microcontrollers. It currently supports microcontrollers such as the Espressif ESP32, as well as the Raspberry Pi RP2040, RP2350, RP2354 and Windows console application. Adding support for other devices is very straightforward. All that is required is:
 
 - an absolute time clock to ensure all tasks are executed according to the schedule,
 - a single timer to wake the processor from its sleep state between task executions,
