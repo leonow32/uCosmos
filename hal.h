@@ -119,6 +119,11 @@ int      hal_getchar(void);
 	#define LOGW(text, ...) printf(TEXT_YELLOW "W (%" PRIu32 ") %s: " text FORMAT_RESET "\n", hal_time_ms(), __FILE_NAME__, ##__VA_ARGS__)
 	#define LOGI(text, ...) printf(TEXT_GREEN  "I (%" PRIu32 ") %s: " text FORMAT_RESET "\n", hal_time_ms(), __FILE_NAME__, ##__VA_ARGS__)
 	#define LOGD(text, ...) printf(TEXT_WHITE  "D (%" PRIu32 ") %s: " text FORMAT_RESET "\n", hal_time_ms(), __FILE_NAME__, ##__VA_ARGS__)
+#elif __linux__
+	#define LOGE(text, ...) printf(TEXT_RED    "E (%" PRIu32 ") %s: " text FORMAT_RESET "\n", hal_time_ms(), __FILE_NAME__, ##__VA_ARGS__)
+	#define LOGW(text, ...) printf(TEXT_YELLOW "W (%" PRIu32 ") %s: " text FORMAT_RESET "\n", hal_time_ms(), __FILE_NAME__, ##__VA_ARGS__)
+	#define LOGI(text, ...) printf(TEXT_GREEN  "I (%" PRIu32 ") %s: " text FORMAT_RESET "\n", hal_time_ms(), __FILE_NAME__, ##__VA_ARGS__)
+	#define LOGD(text, ...) printf(TEXT_WHITE  "D (%" PRIu32 ") %s: " text FORMAT_RESET "\n", hal_time_ms(), __FILE_NAME__, ##__VA_ARGS__)
 #else
 	#error "Platform not supported"
 #endif

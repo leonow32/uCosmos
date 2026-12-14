@@ -117,6 +117,40 @@
 	void hal_sleep(uint32_t time_ms) {
 		std::this_thread::sleep_for(std::chrono::milliseconds(time_ms));
 	}
+#elif __linux__
+	#include <unistd.h>
+	#include <termios.h>
+	#include <fcntl.h>
+	#include <time.h>
+
+	static const auto hal_start_time = std::chrono::steady_clock::now();
+
+	void hal_init(void) {
+		struct termios tty;
+		tcgetattr(STDIN_FILENO, &tty);
+		tty.c_lflag &= ~(ICANON | ECHO);											// Disable canonical mode and echo
+		tcsetattr(STDIN_FILENO, TCSANOW, &tty);
+		fcntl(STDIN_FILENO, F_SETFL, O_NONBLOCK);									// Set stdin to non-blocking mode
+	}
+
+	uint64_t hal_time_us(void) {
+		auto elapsed = std::chrono::steady_clock::now() - hal_start_time;
+		return uint64_t(std::chrono::duration_cast<std::chrono::microseconds>(elapsed).count());
+	}
+
+	uint32_t hal_time_ms(void) {
+		return uint32_t(hal_time_us() / 1000);
+	}
+
+	int hal_getchar(void) {
+		int chr = getchar();
+		return chr == EOF ? -1 : chr;
+	}
+
+	void hal_sleep(uint32_t time_ms) {
+		if(time_ms == 0) return;
+		usleep(time_ms * 1000);
+	}
 #else
 	#error "Platform not supported"
 #endif
