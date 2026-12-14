@@ -5,7 +5,7 @@ What is uCosmos?
 * **OS** - Operating System
 * **MOS** - Metal Oxide Semiconductor (yeah, that's dumb...)
 
-This is a simple, single-threaded, single-core, **tickless** lightweight cooperative scheduler and command-line interpreter designed for microcontrollers. It currently supports microcontrollers such as the Espressif ESP32, as well as the Raspberry Pi RP2040, RP2350, RP2354 and Windows console application. Adding support for other devices is very straightforward. All that is required is:
+This is a simple, single-threaded, single-core, **tickless** lightweight cooperative scheduler and command-line interpreter designed for microcontrollers. It currently supports microcontrollers such as the Espressif ESP32, as well as the Raspberry Pi RP2040 and RP2350. You can also compile your project for Windows and Linux. Adding support for other devices is very straightforward. All that is required is:
 
 - an absolute time clock to ensure all tasks are executed according to the schedule,
 - a single timer to wake the processor from its sleep state between task executions,
@@ -50,10 +50,12 @@ uCosmos may be a better choice than a traditional RTOS when:
 
 ## Supported platforms
 
-| Platform                 | Toolchain |
-|--------------------------|-----------|
-| Espressif ESP32          | ESP-IDF   |
-| Raspberry Pi Pico RP2xxx | Pico SDK  |
+| Platform                 | Toolchain       |
+|--------------------------|-----------------|
+| Espressif ESP32          | ESP-IDF         |
+| Raspberry Pi Pico RP2xxx | Pico SDK        |
+| Windows                  | GCC (via MSYS2) |
+| Linux                    | GCC             |
 
 # Table of contents
 
@@ -908,7 +910,8 @@ The project has been under continuous development since 2011.
 
 ## 5.6.0 - 2026.12.13
 * Changed the scheduler's design concept from a tick-counter-based approach to an absolute-time-based approach, operating as a tickless scheduler. As a result, the task execution period is now represented by a 32-bit variable instead of a 16-bit one. Furthermore, the task period can range from 1 ms to 24 days and can be set with a resolution of up to 1 ms.
-* Added support for Windows GCC.
+* Added support for GCC on Windows.
+* Added support for GCC on Linux.
 * Added `hal.cpp` and `hal.h` files, to which all hardware dependent functions and definitions have been moved, ensuring that all other files remain hardware independent.
 * Added example of `_config.h` file to `template` folder.
 * Added new logo.
