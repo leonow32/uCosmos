@@ -118,10 +118,11 @@
 		std::this_thread::sleep_for(std::chrono::milliseconds(time_ms));
 	}
 #elif __linux__
-	#include <unistd.h>
-	#include <termios.h>
+	#include <chrono>	
 	#include <fcntl.h>
+	#include <termios.h>
 	#include <time.h>
+	#include <unistd.h>
 
 	static const auto hal_start_time = std::chrono::steady_clock::now();
 
