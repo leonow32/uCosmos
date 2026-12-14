@@ -885,7 +885,7 @@ LOGI("u32       = %" PRIu32, u32);
 
 ## Formatting and colors
 
-uCosmos provides a wide range of definitions to facilitate text formatting in accordance with the ANSI standard. Below is a list of definitions that you can use and combine to achieve various effects. Please note, however, that not all terminals support every one of them.
+uCosmos provides a wide range of definitions to facilitate text formatting in accordance with the ANSI standard if `UCOSMOS_USE_COLORS` in config file is set to `true`. Below is a list of definitions that you can use and combine to achieve various effects. Please note, however, that not all terminals support every one of them.
 
 * Text format: `FORMAT_RESET`, `FORMAT_BOLD`, `FORMAT_FAINT`, `FORMAT_ITALIC`, `FORMAT_UNDERLINE`, `FORMAT_BLINK_SLOW`, `FORMAT_BLINK_FAST`.
 * Foreground color: `TEXT_BLACK`, `TEXT_RED`, `TEXT_GREEN`, `TEXT_YELLOW`, `TEXT_BLUE`, `TEXT_MAGENTA`, `TEXT_CYAN`, `TEXT_WHITE`, `TEXT_BLACK_BRIGHT`, `TEXT_RED_BRIGHT`, `TEXT_GREEN_BRIGHT`, `TEXT_YELLOW_BRIGHT`, `TEXT_BLUE_BRIGHT`, `TEXT_MAGENTA_BRIGHT`, `TEXT_CYAN_BRIGHT`, `TEXT_WHITE_BRIGHT`.
@@ -913,6 +913,7 @@ The project has been under continuous development since 2011.
 * Added example of `_config.h` file to `template` folder.
 * Added new logo.
 * Added `remove` command to manually remove a task.
+* Added `UCOSMOS_USE_COLORS` in config file.
 * Removed all the stuff needed for old tick-counter sheduler: `TICK_PERIOD_MS`, `os_period_rounded`, etc.
 * Changed print specifiers for variables with a specific bit length to `PRI...`.
 
