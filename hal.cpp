@@ -130,6 +130,7 @@
 		struct termios tty;
 		tcgetattr(STDIN_FILENO, &tty);
 		tty.c_lflag &= ~(ICANON | ECHO);											// Disable canonical mode and echo
+		tty.c_cc[VSUSP] = _POSIX_VDISABLE;											// Pass CTRL-Z through instead of suspending the process
 		tcsetattr(STDIN_FILENO, TCSANOW, &tty);
 		fcntl(STDIN_FILENO, F_SETFL, O_NONBLOCK);									// Set stdin to non-blocking mode
 	}
