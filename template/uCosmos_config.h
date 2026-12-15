@@ -4,7 +4,7 @@
 #ifndef UCOSMOS_CONFIG_H_
 #define UCOSMOS_CONFIG_H_
 
-#define UCOSMOS_CONFIG_VERSION				261214
+#define UCOSMOS_CONFIG_VERSION				261215
 
 #if PRODUCT_DEMO
 
@@ -39,6 +39,7 @@
 
 	// Other
 	#define UCOSMOS_SPLASH_SCREEN			1				// 0: no splash screen, 1: basic ASCII, 2: UNICODE
+	#define UCOSMOS_SPLASH_HELP				true			// Display help on the splash screen
 	#define UCOSMOS_USE_COLORS				true			// Enable text color and formatting features
 
 	#define OS_CONFIG_DONE

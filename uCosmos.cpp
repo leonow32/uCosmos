@@ -24,6 +24,18 @@ void uCosmos_init(void) {
 		printf(TEXT_CYAN "──" TEXT_YELLOW "│" TEXT_CYAN "────────────────────────────────────\n");
 		printf(TEXT_CYAN_BRIGHT "System version: " TEXT_CYAN "%d.%d.%d" FORMAT_RESET "\n\n", UCOSMOS_VERSION_MAJOR, UCOSMOS_VERSION_MINOR, UCOSMOS_VERSION_PATCH);
 	#endif
+
+	#if UCOSMOS_SPLASH_HELP
+		#if USE_CMD_ALL
+			printf(FORMAT_RESET "Type " TEXT_YELLOW "?" FORMAT_RESET " to see the command list\n");
+		#endif
+		#if USE_CMD_TASK_MONITOR
+			printf(FORMAT_RESET "Type " TEXT_YELLOW "`" FORMAT_RESET " to run the task monitor\n");
+		#endif
+		#if USE_CMD_EXIT
+			printf(FORMAT_RESET "Type " TEXT_YELLOW "exit" FORMAT_RESET " to shut down the system\n");
+		#endif
+	#endif
 	
 	task_init();
 

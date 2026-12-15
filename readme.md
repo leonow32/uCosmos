@@ -908,7 +908,7 @@ You can try the command `colors` on the console. It is available if `USE_CMD_COL
 
 The project has been under continuous development since 2011.
 
-## 5.6.0 - 2026.12.13
+## 5.6.0 - 2026.12.15
 * Changed the scheduler's design concept from a tick-counter-based approach to an absolute-time-based approach, operating as a tickless scheduler. As a result, the task execution period is now represented by a 32-bit variable instead of a 16-bit one. Furthermore, the task period can range from 1 ms to 24 days and can be set with a resolution of up to 1 ms.
 * Added support for GCC on Windows.
 * Added support for GCC on Linux.
@@ -917,6 +917,7 @@ The project has been under continuous development since 2011.
 * Added new logo.
 * Added `remove` command to manually remove a task.
 * Added `UCOSMOS_USE_COLORS` in config file.
+* Added `UCOSMOS_SPLASH_HELP` in config file to display basic help information after boot.
 * Removed all the stuff needed for old tick-counter sheduler: `TICK_PERIOD_MS`, `os_period_rounded`, etc.
 * Changed print specifiers for variables with a specific bit length to `PRI...`.
 

@@ -7,7 +7,7 @@
 #include "hal.h"
 #include "task.h"
 
-#if UCOSMOS_CONFIG_VERSION < 261214
+#if UCOSMOS_CONFIG_VERSION < 261215
 	#error "The version of the configuration file stored in the repository is not supported. Please copy `uCosmos/template/uCosmos_config.h` to your `_config` folder."
 #endif
 
