@@ -35,6 +35,7 @@ void uCosmos_init(void) {
 		#if USE_CMD_EXIT
 			printf(FORMAT_RESET "Type " TEXT_YELLOW "exit" FORMAT_RESET " to shut down the system\n");
 		#endif
+		printf("\n");
 	#endif
 	
 	task_init();
