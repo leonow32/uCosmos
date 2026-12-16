@@ -209,7 +209,7 @@ your_project
 uCosmos is designed to work as a submodule within an existing GIT repository. Navigate to the folder containing your repository-or create a new one-and then clone uCosmos as a submodule using the following command:
 
 ```bash
-git submodule add git@github.com:leonow32/uCosmos.git uCosmos
+git submodule add https://github.com/leonow32/uCosmos.git
 git submodule update --init --recursive
 ```
 
