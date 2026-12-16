@@ -51,4 +51,5 @@ void uCosmos_deinit(void) {
 
 void uCosmos_scheduler(void) {
 	task_scheduler();
+	hal_deinit();
 }

@@ -10,6 +10,10 @@
 		return;
 	}
 
+	void hal_deinit(void) {
+		return;
+	}
+
 	uint64_t hal_time_us(void) {
 		return uint64_t(esp_timer_get_time());
 	}
@@ -23,7 +27,7 @@
 		// If there is no input data in the buffer, `getchar` immediately returns -1.
 		// Please don't report this as a bug! This is CORRECT.
 		int chr = getchar();					
-		return chr == EOF ? -1 : char(chr);
+		return chr == EOF ? -1 : chr;
 	}
 
 	static SemaphoreHandle_t  hal_wakeup = nullptr;
@@ -60,6 +64,10 @@
 	#include "hardware/sync.h"
 
 	void hal_init(void) {
+		return;
+	}
+
+	void hal_deinit(void) {
 		return;
 	}
 
@@ -101,6 +109,10 @@
 		}
 	}
 
+	void hal_deinit(void) {
+		return;
+	}
+
 	uint64_t hal_time_us(void) {
 		auto elapsed = std::chrono::steady_clock::now() - hal_start_time;
 		return uint64_t(std::chrono::duration_cast<std::chrono::microseconds>(elapsed).count());
@@ -126,13 +138,39 @@
 
 	static const auto hal_start_time = std::chrono::steady_clock::now();
 
+	static struct termios hal_tty_original;										// Terminal settings saved before hal_init() changed them
+	static bool           hal_tty_saved   = false;
+	static int            hal_fcntl_original;										// stdin file status flags saved before hal_init() changed them
+	static bool           hal_fcntl_saved = false;
+
 	void hal_init(void) {
-		struct termios tty;
-		tcgetattr(STDIN_FILENO, &tty);
-		tty.c_lflag &= ~(ICANON | ECHO);											// Disable canonical mode and echo
-		tty.c_cc[VSUSP] = _POSIX_VDISABLE;											// Pass CTRL-Z through instead of suspending the process
-		tcsetattr(STDIN_FILENO, TCSANOW, &tty);
-		fcntl(STDIN_FILENO, F_SETFL, O_NONBLOCK);									// Set stdin to non-blocking mode
+		if(tcgetattr(STDIN_FILENO, &hal_tty_original) == 0) {						// Only if stdin is a terminal
+			hal_tty_saved = true;
+			struct termios tty = hal_tty_original;
+			tty.c_lflag &= ~(ICANON | ECHO);										// Disable canonical mode and echo
+			tty.c_cc[VSUSP] = _POSIX_VDISABLE;										// Pass CTRL-Z through instead of suspending the process
+			tcsetattr(STDIN_FILENO, TCSANOW, &tty);
+		}
+
+		hal_fcntl_original = fcntl(STDIN_FILENO, F_GETFL);
+		if(hal_fcntl_original != -1) {
+			hal_fcntl_saved = true;
+			fcntl(STDIN_FILENO, F_SETFL, hal_fcntl_original | O_NONBLOCK);			// Set stdin to non-blocking mode, keep other flags
+		}
+	}
+
+	void hal_deinit(void) {
+		fflush(stdout);
+
+		if(hal_fcntl_saved) {														// Restore blocking mode - stdin is shared with the parent shell
+			fcntl(STDIN_FILENO, F_SETFL, hal_fcntl_original);
+			hal_fcntl_saved = false;
+		}
+
+		if(hal_tty_saved) {															// Restore canonical mode, echo and CTRL-Z, discard unread input
+			tcsetattr(STDIN_FILENO, TCSAFLUSH, &hal_tty_original);
+			hal_tty_saved = false;
+		}
 	}
 
 	uint64_t hal_time_us(void) {

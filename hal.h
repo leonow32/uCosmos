@@ -7,6 +7,7 @@
 #include <inttypes.h>
 
 void     hal_init(void);
+void     hal_deinit(void);
 uint64_t hal_time_us(void);
 uint32_t hal_time_ms(void);
 void     hal_sleep(uint32_t time_ms);
