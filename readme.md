@@ -11,6 +11,8 @@ This is a simple, single-threaded, single-core, **tickless** lightweight coopera
 - a single timer to wake the processor from its sleep state between task executions,
 - an input/output stream - for most cases UART or USB interface.
 
+![uCosmos Logo](readme/logo.png)
+
 ## Features
 
 - Cooperative, non-preemptive, tickless task scheduler.
