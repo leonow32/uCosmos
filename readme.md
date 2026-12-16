@@ -306,15 +306,15 @@ Note two important details. At the end of the configuration for each product, we
 #define CLOCK_CONFIG_VERSION            261116
 
 #if PRODUCT_BASIC
-    #define CLOCK_GPIO					10
-    #define CLOCK_FREQUENCY				32768
+    #define CLOCK_GPIO                  10
+    #define CLOCK_FREQUENCY             32768
     #define CLOCK_USE_DEMO_COMMANDS     true
     #define CLOCK_CONFIG_DONE
 #endif
 
 #if PRODUCT_PREMIUM
-    #define CLOCK_GPIO					11
-    #define CLOCK_FREQUENCY				32768
+    #define CLOCK_GPIO                  11
+    #define CLOCK_FREQUENCY             32768
     #define CLOCK_USE_DEMO_COMMANDS     false
     #define CLOCK_CONFIG_DONE
 #endif
@@ -353,23 +353,23 @@ void template_task(run_mode_t run_mode) {
     // Declare static variables here
 
     switch(run_mode) {
-        case os_run: {						// Mandatory
+        case os_run: {                      // Mandatory
 
             break;
         }
 
-        case os_constructor: {				// Optional
+        case os_constructor: {              // Optional
 
             break;
         }
 
-        case os_destructor: {				// Optional
+        case os_destructor: {               // Optional
 
             break;
         }
 
-        case os_id: {						// Mandatory
-            task_name = __func__;			// Do not change this line
+        case os_id: {                       // Mandatory
+            task_name = __func__;           // Do not change this line
             break;
         }
     }
@@ -380,17 +380,17 @@ void template_task(run_mode_t run_mode) {
 void template_task(run_mode_t run_mode) {
     // Declare static variables here
 
-    if(run_mode == os_run) {				// Mandatory
+    if(run_mode == os_run) {                // Mandatory
 
     }
-    else if(run_mode == os_constructor) {	// Optional
+    else if(run_mode == os_constructor) {   // Optional
 
     }
-    else if(run_mode == os_destructor) {	// Optional
+    else if(run_mode == os_destructor) {    // Optional
 
     }
-    else if(run_mode == os_id) {			// Mandatory
-        task_name = __func__;				// Do not change this line
+    else if(run_mode == os_id) {            // Mandatory
+        task_name = __func__;               // Do not change this line
     }
 }
 ```
