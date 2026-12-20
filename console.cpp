@@ -1,14 +1,14 @@
-#include "../_config/_config.h"
+#include "_config/_config.h"
 #include <cmath>
 #include <string.h>
 #include <type_traits>
 #include <inttypes.h>
 #include "hal.h"
 #include "console.h"
-#include "../_config/_commands.h"
+#include "_config/_commands.h"
 
 #if CONSOLE_USE_AUTH
-	#include "../_config/_commands_auth.h"
+	#include "_config/_commands_auth.h"
 	bool authenticated = false;
 #endif
 

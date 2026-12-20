@@ -1,8 +1,8 @@
 #ifndef UCOSMOS_HAL_H_
 #define UCOSMOS_HAL_H_
 
-#include "../_config/_config.h"
-#include "../_config/uCosmos_config.h"
+#include "_config/_config.h"
+#include "_config/uCosmos_config.h"
 #include <stdio.h>
 #include <inttypes.h>
 
