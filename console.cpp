@@ -552,6 +552,18 @@ void print_ok(void) {
 	printf(TEXT_GREEN "OK" FORMAT_RESET "\n");
 }
 
+void print_error(void) {
+	printf(TEXT_RED "Error" FORMAT_RESET "\n");
+}
+
+void print_true(void) {
+	printf(TEXT_GREEN "True" FORMAT_RESET "\n");
+}
+
+void print_false(void) {
+	printf(TEXT_RED "False" FORMAT_RESET "\n");
+}
+
 void print_hexstr(const uint8_t array[], size_t len, bool new_line, char separator) {
 	if(len) {
 		while(--len) {

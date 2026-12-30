@@ -64,6 +64,9 @@ parse_res parse_hex_string(const char * arg, uint8_t * output, size_t * output_l
 parse_res parse_time(const char * arg, time_t * output);
 
 void print_ok(void);
+void print_error(void);
+void print_true(void);
+void print_false(void);
 void print_hexstr(const uint8_t array[], size_t len, bool new_line = false, char separator = 0);
 
 #if CONSOLE_USE_HELP

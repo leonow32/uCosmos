@@ -906,6 +906,15 @@ You can try the command `colors` on the console. It is available if `USE_CMD_COL
 
 ![colors command](readme/colors.png)
 
+## Predefined messages
+
+To save some memory, you can use a few predefined messages. Here they are:
+
+* `print_ok()` - displays a green "OK" followed by a newline character.
+* `print_error()` - displays a red "Error" followed by a newline character.
+* `print_true()` - displays a green "True" followed by a newline character.
+* `print_false()` - displays a red "False" followed by a newline character.
+
 # Change log
 
 The project has been under continuous development since 2011.
@@ -920,6 +929,7 @@ The project has been under continuous development since 2011.
 * Added `remove` command to manually remove a task.
 * Added `UCOSMOS_USE_COLORS` in config file.
 * Added `UCOSMOS_SPLASH_HELP` in config file to display basic help information after boot.
+* Added predefined `print_xxx()` messages.
 * Removed all the stuff needed for old tick-counter sheduler: `TICK_PERIOD_MS`, `os_period_rounded`, etc.
 * Changed print specifiers for variables with a specific bit length to `PRI...`.
 
