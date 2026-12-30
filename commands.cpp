@@ -204,7 +204,7 @@ void exit_cmd(int argc, char * argv[]) {
 
 		char buffer[16] = {0};
 		size_t length;
-		if(parse_ascii_string(argv[1], buffer, &length, sizeof(buffer), 0)) return;
+		if(parse_ascii_string(argv[1], buffer, sizeof(buffer), &length)) return;
 		printf("length: %zu\n", length);
 		printf("ASC: %s\n", buffer);
 		printf("HEX: ");
@@ -216,7 +216,7 @@ void exit_cmd(int argc, char * argv[]) {
 
 		uint8_t buffer[16];
 		size_t length;
-		if(parse_hex_string(argv[1], buffer, &length, sizeof(buffer))) return;
+		if(parse_hex_string(argv[1], buffer, sizeof(buffer), &length)) return;
 		printf("length: %zu\n", length);
 		printf("HEX: ");
 		print_hexstr(buffer, length, true, ' ');

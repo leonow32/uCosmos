@@ -725,10 +725,10 @@ printf("Result: %c\n", character);
 
 ### ASCII string
 
-Converts an ASCII string argument into a `char[]` array. It returns the array via the `output` pointer and the number of characters in that array via the `output_length` pointer. You must specify the size of the destination buffer using the `buffer_size` argument to ensure the function does not write more data than the buffer can hold. You may also include an optional check for the minimum length of the input data; if the provided string is shorter than `min_length`, the function will return `parse_under_range`.
+Converts an ASCII string argument into a `char[]` array. It returns the array via the `output` pointer and the number of characters in that array via the optional `output_length` pointer. You must specify the size of the destination buffer using the `buffer_size` argument to ensure the function does not write more data than the buffer can hold. You may also include an optional check for the minimum length of the input data; if the provided string is shorter than `min_length`, the function will return `parse_under_range`.
 
 ```c++
-parse_res parse_ascii_string(const char * arg, char * output, size_t * output_length, const size_t buffer_size, const size_t min_length = 0);
+parse_res parse_ascii_string(const char * arg, char * output, const size_t buffer_size, size_t * output_length = nullptr, const size_t min_length = 0)
 ```
 
 Example:
@@ -736,7 +736,7 @@ Example:
 ```c++
 char buffer[16];
 size_t length;
-if(parse_ascii_string(argv[1], buffer, &length, sizeof(buffer), 0)) return;
+if(parse_ascii_string(argv[1], buffer, sizeof(buffer), &length, 0)) return;
 printf("length: %zu\n", length);
 printf("buffer: %s\n",  buffer);
 ```
@@ -746,7 +746,7 @@ printf("buffer: %s\n",  buffer);
 Converts the argument, which is a HEX string (characters 0...9 and A...F or a...f), to a byte array `uint8_t[]`. The input string may contain spaces as byte separators; in such cases, the string must be enclosed in double quotation marks (e.g., `"AA BB CC DD EE FF"`). The function returns the array via the `output` pointer and the number of bytes in that array via the `output_length` pointer. You must specify the size of the destination buffer using the `buffer_size` argument to ensure the function does not write more data than the buffer can hold. An optional check for the minimum length of the input data is also available; if the provided string is shorter than `min_length`, the function will return `parse_under_range`.
 
 ```c++
-parse_res parse_hex_string(const char * arg, uint8_t * output, size_t * output_length, const size_t buffer_size, const size_t min_length = 0);
+parse_res parse_hex_string(const char * arg, uint8_t * output, const size_t buffer_size, size_t * output_length, const size_t min_length = 0);
 ```
 
 Example:
@@ -754,7 +754,7 @@ Example:
 ```c++
 uint8_t buffer[16];
 size_t length;
-if(parse_hex_string(argv[1], buffer, &length, sizeof(buffer))) return;
+if(parse_hex_string(argv[1], buffer, sizeof(buffer), &length)) return;
 printf("length: %zu\n", length);
 printf("HEX: ");
 print_hexstr(buffer, length, true, ' ');
@@ -919,7 +919,7 @@ To save some memory, you can use a few predefined messages. Here they are:
 
 The project has been under continuous development since 2011.
 
-## 5.7.0 - 2027.01.01
+## 5.6.0 - 2027.01.01
 * Changed the scheduler's design concept from a tick-counter-based approach to an absolute-time-based approach, operating as a tickless scheduler. As a result, the task execution period is now represented by a 32-bit variable instead of a 16-bit one. Furthermore, the task period can range from 1 ms to 24 days and can be set with a resolution of up to 1 ms.
 * Added support for GCC on Windows.
 * Added support for GCC on Linux.
@@ -932,6 +932,7 @@ The project has been under continuous development since 2011.
 * Added predefined `print_xxx()` messages.
 * Removed all the stuff needed for old tick-counter sheduler: `TICK_PERIOD_MS`, `os_period_rounded`, etc.
 * Changed print specifiers for variables with a specific bit length to `PRI...`.
+* Changed argument order in `parse_ascii_string()` and `parse_hex_string()`.
 
 ## 5.5.0 - 2026.12.01
 * Added a second list of commands, which are available after prior authentication.

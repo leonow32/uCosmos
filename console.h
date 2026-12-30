@@ -59,8 +59,8 @@ parse_res parse_bin(const char * arg, uint32_t * output, uint32_t max=UINT32_MAX
 parse_res parse_bin(const char * arg, uint64_t * output, uint64_t max=UINT64_MAX);
 
 parse_res parse_ascii_char(const char * arg, char * output);
-parse_res parse_ascii_string(const char * arg, char * output, size_t * output_length, const size_t buffer_size, const size_t min_length = 0);
-parse_res parse_hex_string(const char * arg, uint8_t * output, size_t * output_length, const size_t buffer_size, const size_t min_length = 0);
+parse_res parse_ascii_string(const char * arg, char * output, const size_t buffer_size, size_t * output_length = nullptr, const size_t min_length = 0);
+parse_res parse_hex_string(const char * arg, uint8_t * output, const size_t buffer_size, size_t * output_length, const size_t min_length = 0);
 parse_res parse_time(const char * arg, time_t * output);
 
 void print_ok(void);

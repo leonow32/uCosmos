@@ -376,8 +376,7 @@ const char * task_get_name(void (*task_ptr)(run_mode_t)) {
 		CMD_HELP("task_name:str");
 	
 		char task_name[100] = {0};
-		size_t task_name_length = 0;
-		if(parse_ascii_string(argv[1], task_name, &task_name_length, sizeof(task_name), 1)) return;
+		if(parse_ascii_string(argv[1], task_name, sizeof(task_name), nullptr, 1)) return;
 
 		for(int i=0; i<TASK_MAXCOUNT; i++) {
 			if(task_table[i].task_ptr) {

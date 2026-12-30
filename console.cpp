@@ -441,21 +441,20 @@ parse_res parse_ascii_char(const char * arg, char * output) {
 	return parse_ok;
 }
 
-parse_res parse_ascii_string(const char * arg, char * output, size_t * output_length, const size_t buffer_size, const size_t min_length) {
+parse_res parse_ascii_string(const char * arg, char * output, const size_t buffer_size, size_t * output_length, const size_t min_length) {
 	if(arg == nullptr)				return debug(parse_missing_argument, arg);
 	if(output == nullptr)			return debug(parse_nullptr, arg);
-	if(output_length == nullptr)	return debug(parse_nullptr, arg);
 	if(buffer_size == 0)			return debug(parse_error, arg);
 	if(buffer_size <= min_length)	return debug(parse_error, arg);
 	
 	const char * arg_copy = arg;
-	*output_length = 0;
+	size_t length = 0;
 	
 	while(1) {
 		*output = *arg;
 		if(*arg++) {
-			(*output_length)++;
-			if(*output_length >= buffer_size) {
+			length++;
+			if(length >= buffer_size) {
 				*output = NUL;
 				return debug(parse_over_range, arg_copy);
 			}
@@ -466,21 +465,21 @@ parse_res parse_ascii_string(const char * arg, char * output, size_t * output_le
 		}
 	}
 
-	if(*output_length < min_length) return debug(parse_under_range, arg_copy);
+	if(output_length) *output_length = length;
+	if(length < min_length) return debug(parse_under_range, arg_copy);
 	return parse_ok;
 }
 
-parse_res parse_hex_string(const char * arg, uint8_t * output, size_t * out_len, const size_t max_len, const size_t min_len) {
+parse_res parse_hex_string(const char * arg, uint8_t * output, const size_t buffer_size, size_t * output_length, const size_t min_length) {
 	if(arg == nullptr)				return debug(parse_missing_argument, arg);
 	if(output == nullptr)			return debug(parse_nullptr, arg);
-	if(out_len == nullptr)			return debug(parse_nullptr, arg);
-	if(max_len < min_len)			return debug(parse_error, arg);
+	if(buffer_size < min_length)	return debug(parse_error, arg);
 	
 	parse_res res = parse_ok;
 	const char * arg_copy = arg;
 	uint8_t nibble_h;
 	uint8_t nibble_l;
-	*out_len = 0;
+	size_t length = 0;
 
 	while(*arg != 0) {
 		if(*arg == ' ') {
@@ -488,7 +487,7 @@ parse_res parse_hex_string(const char * arg, uint8_t * output, size_t * out_len,
 			continue;
 		}
 
-		if(*out_len >= max_len) 	return debug(parse_over_range, arg_copy);
+		if(length >= buffer_size) 	return debug(parse_over_range, arg_copy);
 
 		res = parse_numeric_char(*arg++, &nibble_h, 16);
 		if(res) return debug(res, arg_copy);
@@ -497,10 +496,11 @@ parse_res parse_hex_string(const char * arg, uint8_t * output, size_t * out_len,
 		if(res) return debug(res, arg_copy);
 		
 		*output++ = nibble_h << 4 | nibble_l;
-		(*out_len)++;
+		length++;
 	}
 
-	if(*out_len < min_len) 			return debug(parse_under_range, arg_copy);
+	if(output_length) *output_length = length;
+	if(length < min_length) 		return debug(parse_under_range, arg_copy);
 	return parse_ok;
 }
 
