@@ -206,7 +206,7 @@ your_project
 
 ## Cloning the repository
 
-uCosmos is designed to work as a submodule within an existing GIT repository. Navigate to the folder containing your repository-or create a new one-and then clone uCosmos as a submodule using the following command:
+uCosmos is designed to work as a submodule within an existing GIT repository. Navigate to the folder containing your repository or create a new one and then clone uCosmos as a submodule using the following command:
 
 ```bash
 git submodule add https://github.com/leonow32/uCosmos.git
@@ -930,7 +930,7 @@ The project has been under continuous development since 2011.
 * Added `UCOSMOS_USE_COLORS` in config file.
 * Added `UCOSMOS_SPLASH_HELP` in config file to display basic help information after boot.
 * Added predefined `print_xxx()` messages.
-* Removed all the stuff needed for old tick-counter sheduler: `TICK_PERIOD_MS`, `os_period_rounded`, etc.
+* Removed all the stuff needed for old tick-counter scheduler: `TICK_PERIOD_MS`, `os_period_rounded`, etc.
 * Changed print specifiers for variables with a specific bit length to `PRI...`.
 * Changed argument order in `parse_ascii_string()` and `parse_hex_string()`.
 
