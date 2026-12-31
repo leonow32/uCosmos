@@ -81,7 +81,7 @@ class ExecutionTimer {
 		void print(const char * text = nullptr) {
 			uint64_t time_elapsed = get();
 			uint64_t milliseconds = time_elapsed / 1000;
-			uint16_t microseconds = time_elapsed % 1000;
+			uint16_t microseconds = uint16_t(time_elapsed % 1000);
 			printf("%s%s%" PRIu64 ".%03" PRIu16 " ms\n", text ? text : "", text ? ": " : "", milliseconds, microseconds);
 		}
 };
