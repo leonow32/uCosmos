@@ -1,8 +1,11 @@
+// THIS IS A TEMPLATE FILE
+// Read the readme.md file. This file should be modified to suit your needs.
+
 #ifndef UCOSMOS_TEMPLATE_H_
 #define UCOSMOS_TEMPLATE_H_
 
 // Task template 1: using switch-case
-void template_task(run_mode_t run_mode) {
+void template_task_switch_case(run_mode_t run_mode) {
 	// Declare static variables here
 	
 	switch(run_mode) {
@@ -29,7 +32,7 @@ void template_task(run_mode_t run_mode) {
 }
 
 // Task template 2: using if-else
-void template_task(run_mode_t run_mode) {
+void template_task_if_else(run_mode_t run_mode) {
 	// Declare static variables here
 	
 	if(run_mode == os_run) {				// Mandatory

@@ -1,20 +1,12 @@
 #ifndef UCOSMOS_COMMANDS_H_
 #define UCOSMOS_COMMANDS_H_
 
-#include "../_config/_config.h"
-#include "../_config/uCosmos_config.h"
+#include "_config/_config.h"
+#include "_config/uCosmos_config.h"
 #include "task.h"
 
 #if USE_CMD_EXIT
 	void exit_cmd(int argc, char * argv[]);
-#endif
-
-// Task control commands
-#if USE_CMD_TASK_COMMANDS
-	void task_add_cmd(int argc, char * argv[]);
-	void task_remove_cmd(int argc, char * argv[]);
-	void task_period_change_cmd(int argc, char * argv[]);
-	void task_exe_cmd(int argc, char * argv[]);
 #endif
 
 // System time
@@ -73,6 +65,10 @@
 
 #if USE_CMD_COLORS
 	void colors_cmd(int argc, char * argv[]);
+#endif
+
+#if USE_CMD_SLEEP
+	void sleep_cmd(int argc, char * argv[]);
 #endif
 
 #if USE_CMD_AUTH

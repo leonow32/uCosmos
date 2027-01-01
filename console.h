@@ -1,12 +1,11 @@
 #ifndef UCOSMOS_CONSOLE_H_
 #define UCOSMOS_CONSOLE_H_
 
-#include "../_config/_config.h"
-#include "../_config/uCosmos_config.h"
+#include "_config/_config.h"
+#include "_config/uCosmos_config.h"
 #include <time.h>
 #include <limits>
 #include "task.h"
-#include "log.h"
 
 // Struct used to build table of commands and pointers to specified functions
 struct command_struct {
@@ -60,11 +59,14 @@ parse_res parse_bin(const char * arg, uint32_t * output, uint32_t max=UINT32_MAX
 parse_res parse_bin(const char * arg, uint64_t * output, uint64_t max=UINT64_MAX);
 
 parse_res parse_ascii_char(const char * arg, char * output);
-parse_res parse_ascii_string(const char * arg, char * output, size_t * output_length, const size_t buffer_size, const size_t min_length = 0);
-parse_res parse_hex_string(const char * arg, uint8_t * output, size_t * output_length, const size_t buffer_size, const size_t min_length = 0);
+parse_res parse_ascii_string(const char * arg, char * output, const size_t buffer_size, size_t * output_length = nullptr, const size_t min_length = 0);
+parse_res parse_hex_string(const char * arg, uint8_t * output, const size_t buffer_size, size_t * output_length, const size_t min_length = 0);
 parse_res parse_time(const char * arg, time_t * output);
 
 void print_ok(void);
+void print_error(void);
+void print_true(void);
+void print_false(void);
 void print_hexstr(const uint8_t array[], size_t len, bool new_line = false, char separator = 0);
 
 #if CONSOLE_USE_HELP
