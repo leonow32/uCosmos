@@ -800,7 +800,7 @@ The configuration file `_config/uCosmos_config.h` contains several variables use
 
 ## Task monitor
 
-The `` ` `` command displays various information on the console about tasks currently running and previously executed. Let's see an example. The screenshot below shows a scenario with four active tasks: `console_task`, `clock_task`, `display_task`, and `sensor_task`. We can see a pointer to the address in flash memory where these tasks reside (which can be useful if a product contains multiple program memory units). The table also shows the intervals at which these tasks are executed (assuming that none of them will take excessively long to execute and will not disturb the schedule).
+The `` ` `` command displays various information on the console about tasks currently running and previously executed. Let's see an example. The screenshot below shows a scenario with four active tasks: `console_task`, `clock_task`, `display_task`, and `sensor_task`. The table shows the intervals at which these tasks are executed (assuming that none of them will take excessively long to execute and will not disturb the schedule).
 
 The second table presents a time analysis of all tasks, starting from the beginning of the analysis - that is, from the moment the uCosmos system was started or the command ``` `` ``` was entered to reset the results. Time analysis shows all tasks, even if they were later removed from the scheduler. The table shows the following columns:
 
